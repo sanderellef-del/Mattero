@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planetene våre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lekent, trygt og tydelig – for elever på barnetrinnsnivå
+   IDEA: et lite planetarium med stjernehimmel
+   PICTURE: tegnede planeter på rad fra sola
+   COLOUR and TYPE: nattblå himmel, solgul aksent, grønt/korall for svar; Fredoka
+   LAYOUT: én kolonne, store trykkflater, stables på smal skjerm */
+:root{color-scheme:dark;--bg:#0b1a3a;--card:#132a5c;--deep:#0f2250;--line:#2b4790;--ink:#f3f6ff;--mute:#b8c4e8;--sun:#ffc93c;--ok:#6ee39b;--no:#ff9a8a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:18px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;background-color:var(--bg);
+background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff9 50%,#0000 52%),radial-gradient(1px 1px at 38% 72%,#fff8 50%,#0000 52%),radial-gradient(2px 2px at 66% 34%,#fffa 50%,#0000 52%),radial-gradient(1px 1px at 84% 82%,#fff7 50%,#0000 52%),radial-gradient(1.5px 1.5px at 92% 12%,#fff8 50%,#0000 52%),radial-gradient(1px 1px at 52% 8%,#fff6 50%,#0000 52%);background-size:420px 360px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1100px;margin:0 auto;padding:18px max(4vw,16px) 8px}
+h1{margin:0;font-size:clamp(28px,4.2vw,40px);line-height:1.05;font-weight:600}
+h2{margin:0 0 14px;font-size:clamp(24px,3.4vw,32px);line-height:1.1;font-weight:500}
+main{max-width:1100px;margin:0 auto;padding:6px max(4vw,16px) 48px}
+.screen{display:none}.screen.on{display:block}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn{min-height:56px;padding:10px 22px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-size:20px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--sun)}
+.btn.main{background:var(--sun);color:#3a2600;border-color:var(--sun)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.say{display:none!important}body.tts .say{display:inline-flex!important}
+.pl{display:block;width:100%;height:100%;overflow:visible}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,32px)}
+.lead{color:var(--mute);font-size:20px;margin:0 0 18px;max-width:60ch}
+.note{color:var(--mute);font-size:16px;margin:6px 0 16px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+/* forside */
+.sky{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;height:clamp(130px,22vw,220px);overflow:hidden;border-radius:28px;background:var(--deep);border:2px solid var(--line);padding-right:clamp(10px,3vw,30px);margin-bottom:22px}
+.sky::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed #ffffff26}
+.sky .sun{flex:none;height:150%;aspect-ratio:1;margin-left:calc(clamp(130px,22vw,220px) * -.75)}
+.sky .p{flex:none;position:relative;width:calc(var(--s) * clamp(26px,7vw,84px));aspect-ratio:1}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
+.mode{display:grid;justify-items:start;gap:6px;text-align:left;padding:22px;border-radius:24px;border:2px solid var(--line);background:var(--card);min-height:190px}
+.mode:hover{border-color:var(--sun)}
+.mode .ic{display:flex;gap:6px;height:72px;align-items:center}.mode .ic span{display:block;height:100%;aspect-ratio:1}
+.mode b{font-size:26px;font-weight:600}.mode small{font-size:18px;color:var(--mute)}
+/* bli kjent */
+.row{display:flex;align-items:flex-end;gap:clamp(4px,1.2vw,14px);overflow-x:auto;padding:10px 4px 14px;scroll-snap-type:x proximity}
+.lsun{flex:none;width:clamp(56px,8vw,90px);align-self:center}
+.pb{flex:none;display:grid;justify-items:center;gap:4px;width:clamp(68px,8.8vw,100px);padding:8px 4px;border-radius:18px;border:2px solid transparent;background:none;scroll-snap-align:center}
+.pb .pv{display:block;width:calc(var(--s) * 100%);aspect-ratio:1}
+.pb .pn{font-size:17px}
+.pb:hover{border-color:var(--line)}.pb.sel{border-color:var(--sun);background:#ffffff12}
+.pb.seen .pn::after{content:" ✓";color:var(--ok)}
+.info{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(18px,4vw,40px);align-items:center}
+.big{width:min(280px,100%);aspect-ratio:1;justify-self:center}
+#lname{font-size:clamp(36px,5.5vw,52px);font-weight:600;margin:0;line-height:1.05}
+#lnum{color:var(--sun);margin:6px 0 10px;font-size:19px}
+#lfacts{margin:0;padding-left:1.1em;font-size:21px}#lfacts li{margin:8px 0}
+.prog{font-size:19px;margin:16px 0 0;color:var(--mute)}
+/* quiz */
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}.dots span{width:16px;height:16px;border-radius:50%;background:#ffffff22}
+.dots .done{background:var(--sun)}.dots .now{background:#fff;box-shadow:0 0 0 3px #ffffff40}
+.score{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:500}
+.st{width:26px;height:26px;fill:#ffffff26}.st.on{fill:var(--sun)}
+.q{text-align:center}
+.qpic{width:min(240px,62vw);aspect-ratio:1;margin:0 auto 6px}
+#qask{color:var(--sun);font-size:19px;margin:0}
+#qtext{font-size:clamp(26px,3.8vw,36px);margin:4px 0 18px;font-weight:500;line-height:1.2;text-wrap:balance}
+.opts{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{min-height:76px;font-size:26px;border-radius:20px;border:3px solid var(--line);background:var(--deep);font-weight:500;padding:10px;display:grid;justify-items:center;align-content:center;gap:6px}
+.opt:hover:not(:disabled){border-color:var(--sun)}
+.opts.pics .opt svg{width:min(150px,100%);aspect-ratio:1}
+.opt .nm{font-size:20px}
+.opt.right{border-color:var(--ok);background:#15433a}
+.opt.wrong{border-color:var(--no);opacity:.6;animation:shake .4s}
+.opt:disabled{cursor:default}
+.fb{min-height:1.6em;font-size:21px;margin:16px 0 6px;text-align:center}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+.end{text-align:center}.end .st{width:40px;height:40px}.end .btns{justify-content:center}
+#qscore{font-size:clamp(28px,4vw,40px);font-weight:600;margin:6px 0}
+/* rekkefølge */
+.track{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));align-items:start;gap:clamp(4px,1vw,12px);padding:16px;border-radius:24px;background:var(--deep);border:2px solid var(--line)}
+.osun{width:100%;max-width:100px;justify-self:center;display:grid;justify-items:center;gap:4px;font-size:17px}
+.osun span{color:var(--sun)}
+.slot{width:100%;max-width:100px;justify-self:center;display:grid;justify-items:center;gap:4px;padding:4px;border:0;background:none;border-radius:16px}
+.slot .num{font-size:15px;color:var(--mute)}
+.disc{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:50%;border:2.5px dashed #ffffff55}
+.disc svg{width:calc(var(--s,1) * 100%);height:auto}
+.slot.over .disc{border-color:var(--sun);background:#ffc93c22}
+.slot.full .disc{border-color:transparent}
+.slot.bad .disc{animation:bad .6s}
+.lab{min-height:1.5em;font-size:17px}
+.letter{font-style:normal;font-size:22px;font-weight:600;color:var(--sun);visibility:hidden}
+#order.hints .letter{visibility:visible}
+.rule{font-size:20px;margin:12px 0 0}.rule b{color:var(--sun)}
+.tools{display:flex;flex-wrap:wrap;gap:10px 22px;margin:14px 0 0;font-size:19px}
+.tools label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.tools input{width:24px;height:24px;accent-color:var(--sun)}
+.tray{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:12px;padding:18px;border-radius:24px;border:2px dashed var(--line);min-height:150px}
+.tok{display:grid;justify-items:center;gap:4px;min-width:90px;padding:10px;border-radius:18px;border:2px solid transparent;background:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.tok .pv{display:block;width:calc(var(--s) * clamp(70px,11vw,112px));aspect-ratio:1;pointer-events:none}
+.tok .pn{font-size:18px;pointer-events:none}
+#order.nonames .tok .pn{visibility:hidden}
+.tok:hover{border-color:var(--line)}.tok.picked{border-color:var(--sun);background:#ffc93c1f}
+.tok.lift{opacity:.3}.tok.shake{animation:shake .4s}
+.ghost{position:fixed;z-index:9;pointer-events:none;width:calc(var(--s) * 120px);aspect-ratio:1;transform:translate(-50%,-50%) scale(1.08)}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes bad{0%,100%{background:none}30%{background:#ff9a8a44;border-color:var(--no)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:640px){.track{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:600px){.info{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.opts.pics{grid-template-columns:repeat(3,minmax(0,1fr))}.opt{font-size:22px;min-height:64px}.opts.pics .opt .nm{font-size:16px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="sh" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>
+<radialGradient id="sunG" cx="40%" cy="38%" r="70%"><stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#ffc93c"/><stop offset="1" stop-color="#f08a0b"/></radialGradient>
+<clipPath id="cl"><circle r="40"/></clipPath><clipPath id="cs"><circle r="27"/></clipPath>
+</defs></svg>
+
+<header>
+  <h1>Planetene våre</h1>
+  <button class="btn" id="homeBtn" data-go="home" hidden>Til start</button>
+</header>
+
+<main>
+<section id="home" class="screen on">
+  <p class="lead">Lær navnene på planetene, hvilken rekkefølge de har fra sola, og hvordan de ser ut.</p>
+  <div class="sky" id="sky"></div>
+  <div class="modes">
+    <button class="mode" data-go="learn"><span class="ic" id="icLearn"></span><b>1. Bli kjent</b><small>Trykk på planetene og lær om dem.</small></button>
+    <button class="mode" data-go="quiz"><span class="ic" id="icQuiz"></span><b>2. Hvem er jeg?</b><small>Finn riktig planet.</small></button>
+    <button class="mode" data-go="order"><span class="ic" id="icOrder"></span><b>3. Sett i rekkefølge</b><small>Flytt planetene til riktig plass fra sola.</small></button>
+  </div>
+</section>
+
+<section id="learn" class="screen">
+  <h2>Bli kjent med planetene</h2>
+  <p class="note">Trykk på en planet. Planetene er ikke tegnet i riktig størrelse – sola er egentlig mye, mye større!</p>
+  <div class="row" id="lrow"></div>
+  <div class="card info">
+    <div class="big" id="lbig"></div>
+    <div>
+      <p id="lname"></p>
+      <p id="lnum"></p>
+      <ul id="lfacts"></ul>
+      <div class="btns">
+        <button class="btn" id="lprev">Forrige</button>
+        <button class="btn say" id="lsay">Les høyt</button>
+        <button class="btn main" id="lnext">Neste planet</button>
+      </div>
+    </div>
+  </div>
+  <p class="prog" id="lprog"></p>
+</section>
+
+<section id="quiz" class="screen">
+  <h2>Hvem er jeg?</h2>
+  <div class="qtop"><div class="dots" id="qdots"></div><div class="score"><svg class="st on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><span id="qstars">0</span></div></div>
+  <div class="card q" id="qcard">
+    <div class="qpic" id="qpic"></div>
+    <p id="qask"></p>
+    <p id="qtext"></p>
+    <div class="opts" id="qopts"></div>
+    <p class="fb" id="qfb" aria-live="polite"></p>
+    <div class="btns" style="justify-content:center">
+      <button class="btn say" id="qsay">Les høyt</button>
+      <button class="btn main" id="qnext" hidden>Neste</button>
+    </div>
+  </div>
+  <div class="card end" id="qend" hidden>
+    <div id="qstarsrow"></div>
+    <p id="qscore"></p>
+    <p class="lead" id="qmsg" style="margin:0 auto"></p>
+    <div class="btns"><button class="btn main" id="qagain">Spill igjen</button><button class="btn" data-go="learn">Bli kjent</button><button class="btn" data-go="order">Sett i rekkefølge</button></div>
+  </div>
+  <p class="note">Du får en stjerne når du svarer riktig på første forsøk.</p>
+</section>
+
+<section id="order" class="screen">
+  <h2>Sett planetene i rekkefølge</h2>
+  <p class="lead">Dra planetene til riktig plass. Du kan også trykke på en planet og så på plassen.</p>
+  <div class="track" id="track"></div>
+  <p class="rule" id="rule" hidden>Huskeregel: <b>M</b>in <b>V</b>enn <b>J</b>onas <b>M</b>ekker <b>J</b>ulekaker <b>S</b>ammen <b>U</b>ten <b>N</b>isser</p>
+  <div class="tools">
+    <label><input type="checkbox" id="tNames" checked> Vis navn</label>
+    <label><input type="checkbox" id="tHints"> Vis forbokstaver (hjelp)</label>
+  </div>
+  <p class="fb" id="ofb" aria-live="polite"></p>
+  <div class="tray" id="tray"></div>
+  <div class="card end" id="oend" hidden>
+    <p id="qscore2" style="font-size:clamp(28px,4vw,40px);font-weight:600;margin:0">Du klarte det!</p>
+    <p class="lead" style="margin:8px auto">Alle planetene er på riktig plass. Kan du si dem fra sola og utover?</p>
+    <p class="rule">Huskeregel: <b>M</b>in <b>V</b>enn <b>J</b>onas <b>M</b>ekker <b>J</b>ulekaker <b>S</b>ammen <b>U</b>ten <b>N</b>isser</p>
+    <div class="btns"><button class="btn main" id="oagain">Spill igjen</button><button class="btn" data-go="quiz">Hvem er jeg?</button></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const P=[
+{id:'merkur',n:'Merkur',s:.5,f:['Merkur er nærmest sola.','Merkur er den minste planeten.','Merkur er full av krater, litt som månen.'],h:['Jeg er nærmest sola.','Jeg er den minste planeten.']},
+{id:'venus',n:'Venus',s:.7,f:['Venus er den varmeste planeten. Den er mye varmere enn en stekeovn.','Venus er nesten like stor som jorda.','Du kan se Venus lyse sterkt på himmelen om morgenen eller kvelden.'],h:['Jeg er den varmeste planeten.','Jeg er nummer to fra sola.']},
+{id:'jorda',n:'Jorda',s:.72,f:['Jorda er planeten vi bor på.','Jorda har mye vann, og det er liv her.','Jorda snurrer rundt seg selv på ett døgn, og går rundt sola på ett år.'],h:['Det bor mennesker og dyr på meg.','Jeg er blå og grønn og har mye vann.']},
+{id:'mars',n:'Mars',s:.58,f:['Mars kalles den røde planeten.','Det kjører roboter rundt på Mars og tar bilder.','Mars har is på toppen og bunnen, akkurat som jorda.'],h:['Jeg kalles den røde planeten.','Det kjører roboter rundt på meg.']},
+{id:'jupiter',n:'Jupiter',s:1,f:['Jupiter er den største planeten.','Jupiter har en storm som ser ut som en rød flekk. Stormen er større enn hele jorda.','Jupiter er laget av gass. Man kan ikke stå på den.'],h:['Jeg er den største planeten.','Jeg har en storm som ser ut som en rød flekk.']},
+{id:'saturn',n:'Saturn',s:1,f:['Saturn har store ringer.','Ringene er laget av is og stein.','Saturn er laget av gass, akkurat som Jupiter.'],h:['Jeg har store ringer av is og stein.','Jeg har ringer rundt meg.']},
+{id:'uranus',n:'Uranus',s:.82,f:['Uranus er blågrønn.','Uranus snurrer liggende på siden.','Det er veldig kaldt på Uranus.'],h:['Jeg snurrer liggende på siden.','Jeg er blågrønn og veldig kald.']},
+{id:'neptun',n:'Neptun',s:.8,f:['Neptun er lengst unna sola.','Neptun er mørkeblå.','Det blåser sterkere på Neptun enn på noen annen planet.'],h:['Jeg er lengst unna sola.','Det blåser mer på meg enn på noen annen planet.']}
+];
+const SH='<circle r="40" fill="url(#sh)"/>';
+const D={
+merkur:`<circle r="40" fill="#a7a39b"/><g fill="#86827a"><circle cx="-13" cy="-12" r="7"/><circle cx="15" cy="7" r="9"/><circle cx="1" cy="24" r="5"/><circle cx="-22" cy="14" r="4"/><circle cx="19" cy="-19" r="5"/><circle cx="-3" cy="2" r="3"/></g>${SH}`,
+venus:`<circle r="40" fill="#e2bf78"/><g clip-path="url(#cl)" fill="#f2dca6" opacity=".75"><ellipse cx="-6" cy="-16" rx="40" ry="7" transform="rotate(-12)"/><ellipse cx="8" cy="6" rx="42" ry="6" transform="rotate(-8)"/><ellipse cx="-4" cy="24" rx="36" ry="5"/></g>${SH}`,
+jorda:`<circle r="40" fill="#2f74d6"/><g clip-path="url(#cl)"><g fill="#3e9a4c"><path d="M-34,-18 C-22,-36 2,-32 -4,-16 C-8,-6 -20,-2 -15,11 C-11,22 -26,26 -33,10 Z"/><path d="M6,-6 C16,-14 30,-8 31,6 C33,19 21,31 11,26 C3,21 9,10 6,-6 Z"/></g><ellipse cy="-40" rx="22" ry="7" fill="#f4f8ff"/><ellipse cy="40" rx="20" ry="6" fill="#f4f8ff"/><g fill="#fff" opacity=".7"><ellipse cx="-8" cy="-26" rx="14" ry="3"/><ellipse cx="18" cy="-14" rx="10" ry="2.5"/><ellipse cx="-18" cy="28" rx="12" ry="2.5"/></g></g>${SH}`,
+mars:`<circle r="40" fill="#c8532b"/><g clip-path="url(#cl)"><g fill="#97381b" opacity=".85"><path d="M-40,-6 C-18,-14 -6,-4 4,-8 C14,-12 22,-2 40,-6 L40,4 C18,8 8,0 -2,6 C-14,12 -24,4 -40,8 Z"/><circle cx="16" cy="18" r="6"/><circle cx="-14" cy="-22" r="4"/></g><ellipse cy="-39" rx="15" ry="6" fill="#fbeee8"/></g>${SH}`,
+jupiter:`<circle r="40" fill="#e0bd92"/><g clip-path="url(#cl)"><rect x="-40" y="-32" width="80" height="8" fill="#b57d53"/><rect x="-40" y="-14" width="80" height="6" fill="#cc9a6c"/><rect x="-40" y="2" width="80" height="7" fill="#a86f47"/><rect x="-40" y="22" width="80" height="6" fill="#cc9a6c"/><rect x="-40" y="32" width="80" height="5" fill="#b57d53"/></g><ellipse cx="14" cy="15" rx="9" ry="5.5" fill="#c4502e" stroke="#f1d2b5" stroke-width="1.5"/>${SH}`,
+saturn:`<g transform="rotate(-14)" fill="none"><ellipse rx="47" ry="11" stroke="#cfae68" stroke-width="6"/><ellipse rx="38" ry="8.5" stroke="#ead8a8" stroke-width="2.5"/></g><circle r="27" fill="#e8cf8e"/><g clip-path="url(#cs)"><rect x="-27" y="-14" width="54" height="5" fill="#d3b36f"/><rect x="-27" y="6" width="54" height="6" fill="#d3b36f"/></g><circle r="27" fill="url(#sh)"/><g transform="rotate(-14)" fill="none"><path d="M-47,0 A47,11 0 0 0 47,0" stroke="#cfae68" stroke-width="6"/><path d="M-38,0 A38,8.5 0 0 0 38,0" stroke="#ead8a8" stroke-width="2.5"/></g>`,
+uranus:`<circle r="40" fill="#a3e0e4"/><g clip-path="url(#cl)"><rect x="-6" y="-40" width="12" height="80" fill="#c4eef0" opacity=".8"/></g>${SH}<ellipse rx="5" ry="48" fill="none" stroke="#e3f7f8" stroke-width="1.6" opacity=".75"/>`,
+neptun:`<circle r="40" fill="#3c62db"/><g clip-path="url(#cl)"><rect x="-40" y="-20" width="80" height="7" fill="#3253c2"/><rect x="-40" y="16" width="80" height="6" fill="#3253c2"/></g><ellipse cx="-11" cy="-4" rx="8" ry="5" fill="#1f357f"/><g fill="#fff" opacity=".75"><ellipse cx="9" cy="11" rx="9" ry="1.8"/><ellipse cx="-6" cy="5" rx="6" ry="1.4"/></g>${SH}`,
+sola:`<circle r="44" fill="url(#sunG)"/>`
+};
+const pic=id=>`<svg class="pl" viewBox="-50 -50 100 100" aria-hidden="true">${D[id]}</svg>`;
+const STAR=on=>`<svg class="st${on?' on':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>`;
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const idx=P.map((_,i)=>i);
+
+let voice=null;
+const pickVoice=()=>{try{const v=speechSynthesis.getVoices();voice=v.find(x=>/^(nb|no|nn)/i.test(x.lang))||null}catch(e){voice=null}document.body.classList.toggle('tts',!!voice)};
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const say=t=>{if(!voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+const hush=()=>{try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}};
+
+$('#sky').innerHTML=`<span class="sun">${pic('sola')}</span>`+P.map(p=>`<span class="p" style="--s:${p.s}">${pic(p.id)}</span>`).join('');
+$('#icLearn').innerHTML=`<span>${pic('jorda')}</span>`;
+$('#icQuiz').innerHTML=`<span>${pic('saturn')}</span>`;
+$('#icOrder').innerHTML=['merkur','venus','jorda'].map(id=>`<span style="height:${id==='merkur'?60:id==='venus'?80:84}%">${pic(id)}</span>`).join('');
+
+function go(v){
+  $$('.screen').forEach(e=>e.classList.toggle('on',e.id===v));
+  $('#homeBtn').hidden=v==='home';hush();
+  if(v==='learn')showLearn(sel);
+  if(v==='quiz')startQuiz();
+  if(v==='order')startOrder();
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+
+let sel=0;const seen=new Set();
+$('#lrow').innerHTML=`<span class="lsun">${pic('sola')}</span>`+P.map((p,i)=>`<button class="pb" data-i="${i}" style="--s:${p.s}"><span class="pv">${pic(p.id)}</span><span class="pn">${p.n}</span></button>`).join('');
+$('#lrow').addEventListener('click',e=>{const b=e.target.closest('.pb');if(b){hush();showLearn(+b.dataset.i)}});
+function showLearn(i){
+  sel=i;seen.add(i);const p=P[i];
+  $$('#lrow .pb').forEach(b=>{const k=+b.dataset.i;b.classList.toggle('sel',k===i);b.classList.toggle('seen',seen.has(k))});
+  $('#lbig').innerHTML=pic(p.id);$('#lname').textContent=p.n;$('#lnum').textContent=`Planet nummer ${i+1} fra sola`;
+  $('#lfacts').innerHTML=p.f.map(t=>`<li>${t}</li>`).join('');
+  $('#lprog').textContent=seen.size<8?`Du har sett ${seen.size} av 8 planeter.`:'Du har sett alle planetene! Prøv «Hvem er jeg?» eller «Sett i rekkefølge».';
+  const b=$(`#lrow .pb[data-i="${i}"]`);if(b&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+}
+$('#lprev').onclick=()=>{hush();showLearn((sel+7)%8)};
+$('#lnext').onclick=()=>{hush();showLearn((sel+1)%8)};
+$('#lsay').onclick=()=>{const p=P[sel];say(`${p.n}. Planet nummer ${sel+1} fra sola. ${p.f.join(' ')}`)};
+
+const QN=10;let Q=[],qi=0,stars=0,first=true;
+function startQuiz(){
+  const ids=shuf(idx);const pool=ids.concat(shuf(ids.slice(0,6)).slice(0,QN-8));
+  Q=pool.map((pi,k)=>({pi,type:k%2?'hint':'pic',opts:shuf([pi,...shuf(idx.filter(i=>i!==pi)).slice(0,2)]),hint:rnd(P[pi].h)}));
+  qi=0;stars=0;$('#qstars').textContent=0;$('#qend').hidden=true;$('#qcard').hidden=false;showQ();
+}
+function dots(){$('#qdots').innerHTML=Q.map((_,k)=>`<span class="${k<qi?'done':k===qi?'now':''}"></span>`).join('')}
+function showQ(){
+  const q=Q[qi],p=P[q.pi];first=true;dots();
+  if(q.type==='pic'){
+    $('#qpic').hidden=false;$('#qpic').innerHTML=pic(p.id);$('#qask').textContent='';$('#qtext').textContent='Hvilken planet er dette?';
+    $('#qopts').className='opts names';$('#qopts').innerHTML=q.opts.map(i=>`<button class="opt" data-i="${i}">${P[i].n}</button>`).join('');
+  }else{
+    $('#qpic').hidden=true;$('#qask').textContent='Hvem er jeg? Trykk på riktig planet.';$('#qtext').textContent=q.hint;
+    $('#qopts').className='opts pics';$('#qopts').innerHTML=q.opts.map((i,k)=>`<button class="opt" data-i="${i}" aria-label="Valg ${k+1}">${pic(P[i].id)}</button>`).join('');
+  }
+  $('#qfb').textContent='';$('#qfb').className='fb';$('#qnext').hidden=true;
+}
+$('#qopts').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||b.disabled)return;
+  const q=Q[qi],i=+b.dataset.i,p=P[q.pi];
+  if(q.type==='hint')b.insertAdjacentHTML('beforeend',`<span class="nm">${P[i].n}</span>`);
+  if(i===q.pi){
+    b.classList.add('right');$$('#qopts .opt').forEach(o=>o.disabled=true);
+    if(first){stars++;$('#qstars').textContent=stars}
+    $('#qfb').textContent=`Riktig! Det er ${p.n}. ${rnd(p.f)}`;$('#qfb').className='fb ok';
+    $('#qnext').hidden=false;$('#qnext').textContent=qi===QN-1?'Se resultatet':'Neste';$('#qnext').focus();
+  }else{
+    first=false;b.classList.add('wrong');b.disabled=true;
+    $('#qfb').textContent=q.type==='pic'?`Det er ikke ${P[i].n}. Prøv igjen!`:`Det der er ${P[i].n}. Prøv igjen!`;$('#qfb').className='fb no';
+  }
+});
+$('#qnext').onclick=()=>{hush();qi++;if(qi<QN)showQ();else endQuiz()};
+$('#qsay').onclick=()=>{const q=Q[qi];if(!q)return;const fb=$('#qfb').textContent;
+  say((q.type==='pic'?'Hvilken planet er dette? Er det '+q.opts.map(i=>P[i].n).join(', eller ')+'?':'Hvem er jeg? '+q.hint)+(fb?' '+fb:''))};
+function endQuiz(){
+  qi=QN;dots();$('#qcard').hidden=true;$('#qend').hidden=false;
+  $('#qstarsrow').innerHTML=Array.from({length:QN},(_,k)=>STAR(k<stars)).join('');
+  $('#qscore').textContent=`Du fikk ${stars} av ${QN} stjerner!`;
+  $('#qmsg').textContent=stars>=9?'Supert! Du kan planetene!':stars>=6?'Bra jobba! Spill en gang til og se om du får enda flere.':'Godt forsøk! Se på «Bli kjent» og spill igjen.';
+}
+$('#qagain').onclick=startQuiz;
+
+let placed=0,pick=null,drag=null;
+function startOrder(){
+  placed=0;pick=null;$('#oend').hidden=true;$('#tray').hidden=false;
+  $('#track').innerHTML=`<div class="osun">${pic('sola')}<span>Sola</span></div>`+P.map((p,i)=>`<button class="slot" data-i="${i}" aria-label="Plass ${i+1} fra sola"><span class="num">${i+1}</span><span class="disc"></span><span class="lab"><i class="letter">${p.n[0]}</i></span></button>`).join('');
+  $('#tray').innerHTML=shuf(idx).map(i=>`<button class="tok" data-i="${i}" style="--s:${P[i].s}"><span class="pv">${pic(P[i].id)}</span><span class="pn">${P[i].n}</span></button>`).join('');
+  $('#ofb').textContent='Hvilken planet er nærmest sola? Start med den!';$('#ofb').className='fb';toggles();
+}
+function toggles(){$('#order').classList.toggle('nonames',!$('#tNames').checked);$('#order').classList.toggle('hints',$('#tHints').checked);$('#rule').hidden=!$('#tHints').checked}
+$('#tNames').onchange=toggles;$('#tHints').onchange=toggles;
+function clearPick(){pick=null;$$('.tok.picked').forEach(x=>x.classList.remove('picked'))}
+function choose(i){
+  if(pick===i){clearPick();return}
+  clearPick();pick=i;const t=$(`.tok[data-i="${i}"]`);if(t)t.classList.add('picked');
+  $('#ofb').textContent=$('#tNames').checked?`Du har valgt ${P[i].n}. Trykk på plassen der den skal være.`:'Trykk på plassen der planeten skal være.';$('#ofb').className='fb';
+}
+function tryPlace(i,s){
+  if(s.classList.contains('full'))return;
+  const k=+s.dataset.i,t=$(`.tok[data-i="${i}"]`);
+  if(k===i){
+    s.classList.remove('bad','over');s.classList.add('full');const d=s.querySelector('.disc');d.style.setProperty('--s',P[i].s);d.innerHTML=pic(P[i].id);
+    s.querySelector('.lab').textContent=P[i].n;if(t)t.remove();pick=null;placed++;
+    $('#ofb').textContent=`Riktig! ${P[i].n} er nummer ${i+1} fra sola.`;$('#ofb').className='fb ok';
+    if(placed===8){$('#tray').hidden=true;$('#oend').hidden=false;$('#ofb').textContent=''}
+  }else{
+    s.classList.remove('bad');void s.offsetWidth;s.classList.add('bad');
+    if(t){t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake')}
+    const nm=$('#tNames').checked?P[i].n:'Den planeten';
+    $('#ofb').textContent=`${nm} skal ikke være der. Den skal ${i<k?'nærmere':'lenger unna'} sola!`;$('#ofb').className='fb no';
+  }
+}
+$('#track').addEventListener('click',e=>{
+  const s=e.target.closest('.slot');if(!s||s.classList.contains('full'))return;
+  if(pick===null){$('#ofb').textContent='Velg en planet nederst først.';$('#ofb').className='fb';return}
+  tryPlace(pick,s);
+});
+$('#tray').addEventListener('click',e=>{const t=e.target.closest('.tok');if(t&&e.detail===0)choose(+t.dataset.i)});
+$('#tray').addEventListener('pointerdown',e=>{
+  const t=e.target.closest('.tok');if(!t||e.button>0)return;
+  drag={t,i:+t.dataset.i,x:e.clientX,y:e.clientY,moved:false,g:null};
+});
+const slotAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el?el.closest('.slot'):null};
+window.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){
+    drag.moved=true;clearPick();const g=document.createElement('div');g.className='ghost';g.style.setProperty('--s',P[drag.i].s);g.innerHTML=pic(P[drag.i].id);
+    document.body.appendChild(g);drag.g=g;drag.t.classList.add('lift');
+  }
+  if(drag.moved){
+    e.preventDefault();drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';
+    const s=slotAt(e.clientX,e.clientY);$$('.slot.over').forEach(x=>{if(x!==s)x.classList.remove('over')});
+    if(s&&!s.classList.contains('full'))s.classList.add('over');
+  }
+},{passive:false});
+const endDrag=(e,cancel)=>{
+  if(!drag)return;const d=drag;drag=null;
+  if(d.moved){
+    d.g.remove();d.t.classList.remove('lift');$$('.slot.over').forEach(x=>x.classList.remove('over'));
+    if(!cancel){const s=slotAt(e.clientX,e.clientY);if(s)tryPlace(d.i,s)}
+  }else if(!cancel)choose(d.i);
+};
+window.addEventListener('pointerup',e=>endDrag(e,false));
+window.addEventListener('pointercancel',e=>endDrag(e,true));
+$('#oagain').onclick=startOrder;
+}
+</script>
+</body>
+</html>
