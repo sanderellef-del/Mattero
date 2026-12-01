@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Følg energien!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: varm, enkel og oppmuntrende – for elever på barnetrinnsnivå
+   IDEA: et brettspill med store bildekort der sola alltid er startfeltet
+   PICTURE: selve spillbrettet – kort, piler og tomme felt – øverst
+   COLOUR and TYPE: solgul bakgrunn, hvite kort, oransje piler, blå knapper; Nunito
+   LAYOUT: smal topplinje, brettet midt på, store valgkort og knapper under */
+:root{color-scheme:light;
+  --bg:#ffd95a;--card:#ffffff;--ink:#1d2433;--soft:#5b5f6a;--acc:#e06500;
+  --btn:#1f4fbf;--btnink:#ffffff;--line:rgba(60,40,0,.18);
+  --okbg:#d6f5e3;--okl:#1f9d5c;--okt:#137a45;--nobg:#ffe0e0;--nol:#d93a3f;--not:#b8262c;
+  --sh:0 5px 0 rgba(130,85,0,.28)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+  --bg:#132042;--card:#22346a;--ink:#f4f1e8;--soft:#b9c1d9;--acc:#ffb547;
+  --btn:#ffcf4a;--btnink:#132042;--line:rgba(255,255,255,.2);
+  --okbg:#174a36;--okl:#43c985;--okt:#7be8b0;--nobg:#5a2129;--nol:#ff6b70;--not:#ff9da0;
+  --sh:0 5px 0 rgba(0,0,0,.4)}}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#132042;--card:#22346a;--ink:#f4f1e8;--soft:#b9c1d9;--acc:#ffb547;
+  --btn:#ffcf4a;--btnink:#132042;--line:rgba(255,255,255,.2);
+  --okbg:#174a36;--okl:#43c985;--okt:#7be8b0;--nobg:#5a2129;--nol:#ff6b70;--not:#ff9da0;
+  --sh:0 5px 0 rgba(0,0,0,.4)}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.45 Nunito,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--btn);outline-offset:3px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(4vw,14px)}
+.top h1{font-weight:900;font-size:clamp(22px,3vw,32px);line-height:1.05;margin:0;flex:1 1 auto}
+.ghost{background:var(--card);border:0;border-radius:999px;padding:10px 18px;min-height:46px;font-weight:800;box-shadow:var(--sh)}
+#prog{display:flex;gap:7px;flex-wrap:wrap}
+.prikk{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.prikk.f{background:var(--acc)}.prikk.n{background:transparent;box-shadow:inset 0 0 0 3px var(--acc)}
+main{padding:0 max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
+.emo{display:block;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.emo.sm{font-size:.62em;white-space:nowrap}
+.ikon{display:block;width:1em;height:1em}
+/* meny */
+.hero{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,48px);padding:clamp(8px,3vw,32px) 0;flex-wrap:wrap}
+.hero .sol{font-size:clamp(110px,18vw,190px)}
+.hero p{font-size:clamp(20px,2.6vw,28px);font-weight:800;line-height:1.25;max-width:22ch;margin:0;text-wrap:balance}
+.str{animation:snurr 40s linear infinite}
+@keyframes snurr{to{transform:rotate(360deg)}}
+.nivaer{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.niva{background:var(--card);border:0;border-radius:22px;padding:20px;text-align:left;box-shadow:var(--sh);display:flex;flex-direction:column;gap:6px;transition:transform .15s}
+.niva:hover{transform:translateY(-3px)}
+.niva .mini{font-size:34px;line-height:1.2;font-family:Nunito,system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;white-space:nowrap;overflow:hidden}
+.niva h2{margin:4px 0 0;font-size:23px;font-weight:900;line-height:1.1}
+.niva p{margin:0;color:var(--soft)}
+.niva .rad{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px}
+.vansk{color:var(--acc);letter-spacing:3px;font-size:18px}
+.merke{background:var(--okbg);color:var(--okt);border-radius:999px;padding:3px 12px;font-weight:800;font-size:15px}
+.tips{color:var(--soft);text-align:center;margin:26px auto 0;max-width:60ch}
+/* spill */
+.spill{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,2.4vw,26px);padding-top:clamp(6px,2vw,20px)}
+.sp{font-size:clamp(21px,2.8vw,32px);font-weight:900;line-height:1.2;text-align:center;margin:0;max-width:30ch;text-wrap:balance}
+.oppg{display:flex;flex-direction:column;align-items:center;gap:12px}
+.stor{font-size:clamp(80px,13vw,140px);background:var(--card);border-radius:28px;padding:18px 26px;box-shadow:var(--sh)}
+.kjede,.valg{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(8px,1.4vw,16px)}
+.valg{gap:clamp(12px,2vw,24px)}
+.ledd{display:flex;align-items:center;gap:clamp(6px,1vw,10px)}
+.pil{font-size:clamp(28px,4vw,46px);font-weight:900;color:var(--acc);line-height:1}
+.kort{background:var(--card);border:0;border-radius:20px;padding:14px 10px 12px;width:clamp(112px,15vw,176px);display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:var(--sh);transition:transform .15s,background .2s}
+.kjede .kort{width:clamp(86px,10vw,136px)}
+.kjede{gap:clamp(6px,1vw,10px)}
+.kort .b{font-size:clamp(46px,6.6vw,82px);height:1.08em;display:grid;place-items:center}
+.kjede .kort .b{font-size:clamp(40px,5.4vw,66px)}
+.kort .t{font-weight:900;font-size:clamp(15px,1.75vw,21px);line-height:1.12;text-align:center;min-height:2.24em;display:grid;place-items:center}
+button.kort:not(:disabled):hover{transform:translateY(-3px)}
+.kort.tom{background:transparent;box-shadow:none;outline:4px dashed var(--acc);outline-offset:-4px}
+.kort.tom .b{font-weight:900;color:var(--acc)}
+.kort.tom .t{color:var(--soft);font-size:clamp(13px,1.4vw,16px)}
+.riktig{background:var(--okbg)!important;box-shadow:inset 0 0 0 4px var(--okl),var(--sh)!important}
+.feil{background:var(--nobg)!important;box-shadow:inset 0 0 0 4px var(--nol),var(--sh)!important;animation:rist .4s}
+button.feil:disabled{opacity:.7}
+@keyframes rist{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.pool{min-height:120px;padding:14px;border-radius:24px;background:rgba(255,255,255,.28);width:100%}
+:root[data-theme=dark] .pool{background:rgba(255,255,255,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pool{background:rgba(255,255,255,.06)}}
+.tomt{color:var(--soft);margin:0}
+.melding{min-height:1.5em;margin:0;text-align:center;font-weight:900;font-size:clamp(19px,2.3vw,26px);line-height:1.25;max-width:40ch;text-wrap:balance}
+.melding.ok{color:var(--okt)}.melding.no{color:var(--not)}
+.knapper{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;min-height:56px}
+.knapp{background:var(--btn);color:var(--btnink);border:0;border-radius:999px;padding:12px 28px;min-height:56px;font-weight:900;font-size:clamp(18px,2vw,22px);box-shadow:var(--sh)}
+.knapp.lys{background:var(--card);color:var(--ink)}
+.knapp:disabled{opacity:.45;cursor:default}
+/* slutt */
+.slutt{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:4vh}
+.slutt .sol{font-size:clamp(100px,15vw,160px)}
+.stjerner{font-size:clamp(48px,8vw,80px);letter-spacing:8px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.stjerner .av{filter:grayscale(1);opacity:.3}
+.slutt h2{font-size:clamp(32px,5vw,52px);font-weight:900;margin:0;line-height:1.05}
+.slutt p{font-size:20px;margin:0}
+
+.pill{display:flex;align-items:center;gap:5px;background:var(--card);border-radius:999px;padding:8px 14px;box-shadow:var(--sh);font-size:20px;line-height:1}
+.pill i{width:14px;height:14px;border-radius:4px;background:var(--line);display:block}
+.pill i.p{background:linear-gradient(135deg,#ffcf3a,#ff8a00)}
+.samlingrad{display:flex;justify-content:center;margin-top:24px}
+.knapp.gull{background:linear-gradient(180deg,#ffe066,#ff9f1a);color:#3a2300}
+/* samlekort */
+.sk{--w:180px;position:relative;width:var(--w);aspect-ratio:5/7;font-size:calc(var(--w)*.08);border-radius:.9em;padding:.35em;background:var(--fr);box-shadow:0 .4em 1em rgba(0,0,0,.28);overflow:hidden;flex:none;color:#1d2433;text-align:left}
+.sk-inn{position:relative;height:100%;border-radius:.6em;background:var(--in);display:flex;flex-direction:column;align-items:center;padding:.5em .5em .55em;overflow:hidden}
+.sk-top{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:.6em;font-weight:900}
+.sk-kl{background:rgba(255,255,255,.78);border-radius:999px;padding:.15em .7em}
+.sk-stj{color:#fff;text-shadow:0 0 .4em #fff,0 1px 0 rgba(0,0,0,.35);font-size:1.35em;letter-spacing:.04em}
+.sk-bilde{width:6.6em;height:6.6em;border-radius:50%;display:grid;place-items:center;margin-top:.45em;background:radial-gradient(circle,rgba(255,255,255,.95) 0 40%,rgba(255,255,255,.4) 60%,transparent 71%)}
+.sk-bilde .emo{font-size:3.8em}.sk-bilde .ikon{width:4.7em;height:4.7em}
+.sk-navn{font-weight:900;font-size:1.2em;line-height:1.05;text-align:center;margin-top:.3em;text-wrap:balance}
+.sk-fakta{margin-top:auto;background:rgba(255,255,255,.8);border-radius:.5em;padding:.45em .55em;font-size:.64em;line-height:1.25;text-align:center;font-weight:700;width:100%}
+.sk.liten .sk-fakta{display:none}
+.sk-glans{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.7) 48%,transparent 58%);background-size:300% 100%;animation:glans 3.4s ease-in-out infinite}
+@keyframes glans{0%{background-position:130% 0}60%,100%{background-position:-60% 0}}
+.sk-inn>*:not(.holo){position:relative;z-index:1}
+.holo{position:absolute;inset:0;z-index:0;pointer-events:none;mix-blend-mode:soft-light;opacity:.75;background:linear-gradient(125deg,#ff4fd8,#ffd84f,#4fffb0,#4fc3ff,#b44fff,#ff4fd8);background-size:300% 300%;animation:holo 6s linear infinite}
+@keyframes holo{to{background-position:300% 300%}}
+.gn{position:absolute;color:#fff;text-shadow:0 0 6px #fff,0 0 12px rgba(255,255,255,.85);animation:blink 2.2s ease-in-out infinite;pointer-events:none;line-height:1}
+@keyframes blink{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+.ant{position:absolute;top:.5em;right:.5em;z-index:2;background:#1d2433;color:#fff;border-radius:999px;font-size:.62em;font-weight:900;padding:.15em .55em}
+.r-b{--fr:linear-gradient(145deg,#1f5fd6,#9ad6ff,#1f5fd6);--in:linear-gradient(170deg,#e6f3ff,#76b3ff)}
+.r-g{--fr:linear-gradient(145deg,#d48f00,#fff2a6,#d48f00);--in:linear-gradient(170deg,#fff8d6,#ffc22e)}
+.r-r{--fr:linear-gradient(145deg,#a80f27,#ffa385,#a80f27);--in:linear-gradient(170deg,#ffe3df,#ff5a5f)}
+.r-l{--fr:linear-gradient(145deg,#5a18c9,#ff8ad8,#7b2ff7,#ffd6ff);--in:linear-gradient(170deg,#f5e6ff,#a66cff);animation:puls 2.4s ease-in-out infinite}
+@keyframes puls{50%{box-shadow:0 0 1.2em #d18bff,0 0 2.6em #b45cff}}
+.sk.las .sk-inn{background:linear-gradient(170deg,#3a4160,#232842);color:#c9cfe6;justify-content:center}
+.sk.las{animation:none}
+.sp-m{font-size:3.4em;font-weight:900;opacity:.45}
+.samling h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:clamp(22px,3vw,28px);font-weight:900;margin:28px 0 12px}
+.samling h2 small{font-size:17px;color:var(--soft)}
+.dott{width:18px;height:18px;border-radius:50%;display:inline-block}
+.grid{display:flex;flex-wrap:wrap;gap:12px}
+.samling .sk{--w:clamp(100px,14vw,156px)}
+.skknapp{background:none;border:0;padding:0;border-radius:.9em;transition:transform .15s}
+.skknapp:hover{transform:translateY(-4px) rotate(-1deg)}
+/* hjul og overlegg */
+.lag{position:fixed;inset:0;z-index:50;background:rgba(8,12,34,.93);display:grid;place-items:center;padding:16px;overflow:auto}
+.lag[hidden]{display:none}
+.lag-inn{display:flex;flex-direction:column;align-items:center;gap:16px;color:#fff;text-align:center;max-width:560px;width:100%}
+.lag h2{font-size:clamp(26px,4vw,40px);font-weight:900;margin:0;line-height:1.1}
+.lag p{margin:0;font-size:19px}
+.hjul-wrap{position:relative;width:min(76vw,52vh,380px);aspect-ratio:1}
+.hjul{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 8px #fff,0 0 44px rgba(255,210,80,.65);transition:transform 4.2s cubic-bezier(.15,.7,.12,1)}
+.hjul svg{display:block;width:100%;height:100%}
+.peker{position:absolute;top:-16px;left:50%;transform:translateX(-50%);border-left:18px solid transparent;border-right:18px solid transparent;border-top:36px solid #fff;z-index:2;filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))}
+.legende{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-weight:800}
+.legende span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-2px}
+.flipp{animation:flipp .8s cubic-bezier(.2,.8,.2,1.2) both}
+@keyframes flipp{from{transform:perspective(800px) rotateY(100deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+#vk{transition:transform .12s;will-change:transform}
+.regnbue{background:linear-gradient(90deg,#ff6bd6,#ffd84f,#5fffb7,#6bc8ff,#c06bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.feiring{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+.feiring span{position:absolute;top:45%;left:50%;font-size:30px;animation:sprut 1.9s ease-out forwards}
+@keyframes sprut{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+@media (max-width:600px){#fs{display:none}.top h1{order:3;flex-basis:100%}.kort{padding:10px 6px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="ghost" id="hjem" hidden>← Meny</button>
+  <h1 id="tittel">Følg energien!</h1>
+  <div id="prog" aria-hidden="true"></div>
+  <span class="pill" id="pill" role="img"></span>
+  <button class="ghost" id="fs">⛶ Fullskjerm</button>
+</header>
+<main id="app"></main>
+<div class="lag" id="lag" hidden><div class="lag-inn" id="laginn" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const app = $('#app');
+
+const RAYS = Array.from({length:12},(_,i)=>`<rect x="-4.5" y="-49" width="9" height="16" rx="4.5" transform="rotate(${i*30})"/>`).join('');
+const SVG = {
+  sun:`<svg class="ikon" viewBox="-50 -50 100 100" aria-hidden="true"><g class="str" fill="#ffa21f">${RAYS}</g><circle r="29" fill="#ffc928" stroke="#ec8a00" stroke-width="2.5"/><ellipse cx="-9" cy="-12" rx="11" ry="7" fill="#fff3b0" opacity=".75"/><circle cx="-9" cy="-2" r="3.4" fill="#5a3200"/><circle cx="9" cy="-2" r="3.4" fill="#5a3200"/><path d="M-10 8 Q0 17 10 8" stroke="#5a3200" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="-17" cy="7" r="4.5" fill="#ff7a59" opacity=".45"/><circle cx="17" cy="7" r="4.5" fill="#ff7a59" opacity=".45"/></svg>`,
+  dam:`<svg class="ikon" viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="32" width="46" height="58" rx="5" fill="#3d8bff"/><path d="M9 42q6-5 12 0t12 0t12 0" stroke="#cfe6ff" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M42 18H62L76 90H38Z" fill="#a3abb5" stroke="#5f6873" stroke-width="3" stroke-linejoin="round"/><path d="M48 34H62M47 50H65M46 66H68" stroke="#7d8692" stroke-width="2.5"/><path d="M73 68q11 4 15 20" stroke="#3d8bff" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="2" y="88" width="96" height="7" rx="3.5" fill="#6b9a3d"/></svg>`,
+  damp:`<svg class="ikon" viewBox="0 0 100 100" aria-hidden="true"><path d="M30 52q-8-8 0-16t0-16M50 50q-8-8 0-16t0-16M70 52q-8-8 0-16t0-16" stroke="#9fb3c8" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="76" rx="42" ry="14" fill="#3d8bff"/><ellipse cx="40" cy="72" rx="16" ry="4" fill="#cfe6ff" opacity=".8"/></svg>`,
+  celle:`<svg class="ikon" viewBox="0 0 100 100" aria-hidden="true"><circle cx="22" cy="19" r="12" fill="#ffc21a"/><path d="M40 80V95M66 76V95" stroke="#5f6873" stroke-width="5" stroke-linecap="round"/><path d="M26 44L88 36L80 74L14 82Z" fill="#1d3f8f" stroke="#0e2560" stroke-width="3" stroke-linejoin="round"/><path d="M46.7 41.3L36 79.3M67.3 38.7L58 76.7M20 63L84 55" stroke="#8fb4ff" stroke-width="2.5"/></svg>`
+};
+
+const I = {
+  sol:{s:'sun',t:'Sola'}, gress:{e:'🌱',t:'Gress'}, plante:{e:'🌿',t:'Plante'}, ku:{e:'🐄',t:'Ku'},
+  melk:{e:'🥛',t:'Melk'}, sykler:{e:'🚲',t:'Du sykler'}, hare:{e:'🐇',t:'Hare'}, rev:{e:'🦊',t:'Reven løper'},
+  korn:{e:'🌾',t:'Korn'}, brod:{e:'🍞',t:'Brød'}, spiser:{e:'😋',t:'Du spiser'}, fotball:{e:'⚽',t:'Du spiller fotball'},
+  tre:{e:'🌳',t:'Treet vokser'}, baal:{e:'🔥',t:'Bål'}, hender:{e:'🙌',t:'Varme hender'},
+  damp:{s:'damp',t:'Vannet fordamper'}, sky:{e:'☁️',t:'Sky'}, regn:{e:'🌧️',t:'Regn'}, dam:{s:'dam',t:'Demning'},
+  strom:{e:'⚡',t:'Strøm'}, lampe:{e:'💡',t:'Lampa lyser'}, celle:{s:'celle',t:'Solcelle'}, tv:{e:'📺',t:'TV-en er på'},
+  maane:{e:'🌙',t:'Månen'}, sno:{e:'❄️',t:'Snø'}, bil:{e:'🚗',t:'Bil'}, fisk:{e:'🐟',t:'Fisk'}, stikk:{e:'🔌',t:'Stikkontakt'},
+  lys:{e:'✨',t:'Lys'}, varme:{e:'🌡️',t:'Varme'}, bev:{e:'🏃',t:'Bevegelse'}, el:{e:'⚡',t:'Strøm'},
+  mat:{e:'🍽️',t:'Energi i mat'}, lv:{e:'✨🌡️',t:'Lys og varme',sm:1}
+};
+
+const Q1 = [
+  {p:'🔥',q:'Du sitter ved bålet og fryser ikke. Hva får du fra bålet?',o:['varme','el','mat'],a:'varme',w:'Bålet gir varme – og litt lys.'},
+  {p:'💡',q:'Lampa gjør at du kan se når det er mørkt. Hva gir lampa deg?',o:['bev','lys','mat'],a:'lys',w:'Lampa gjør strøm om til lys.'},
+  {p:'🍞',q:'Hva slags energi finnes i brødskiva?',o:['mat','lys','el'],a:'mat',w:'Når du spiser, får kroppen energi fra maten.'},
+  {p:'🔌',q:'Hva kommer ut av stikkontakten?',o:['varme','el','bev'],a:'el',w:'Strømmen reiser gjennom ledninger helt til stikkontakten.'},
+  {p:'🚲',q:'Sykkelen suser nedover bakken. Hvilken energi har den?',o:['bev','lys','mat'],a:'bev',w:'Alt som er i fart, har bevegelse.'},
+  {p:'🙌',q:'Gni hendene fort mot hverandre. Hva kjenner du?',o:['lys','varme','el'],a:'varme',w:'Bevegelse blir til varme!'},
+  {p:'🌬️',q:'Vinden får vindmølla til å snurre. Hvilken energi har vinden?',o:['bev','mat','lys'],a:'bev',w:'Vind er luft i bevegelse.'},
+  {p:'🍎',q:'Hva slags energi er det i eplet?',o:['mat','bev','lys'],a:'mat',w:'Epletreet har lagret energi fra sola i eplet.'},
+  {p:'sun',q:'Hva sender sola til jorda?',o:['lv','el','mat'],a:'lv',w:'Sola sender lys og varme. Der begynner nesten all energi!'}
+];
+const Q2 = [
+  {k:['sol',null,'hare'],a:'plante',o:['plante','strom','rev'],w:'Planten fanger sollys, og haren spiser planten.'},
+  {k:['sol','gress',null,'melk'],a:'ku',o:['ku','fisk','bil'],w:'Kua spiser gress og lager melk.'},
+  {k:['sol','damp',null,'regn'],a:'sky',o:['sky','baal','brod'],w:'Vanndampen samler seg i skyer. Så kommer regnet.'},
+  {k:['sol','korn','brod',null,'fotball'],a:'spiser',o:['spiser','lampe','regn'],w:'Du får energi av brødet – og kan spille fotball.'},
+  {k:['sol',null,'strom','tv'],a:'celle',o:['celle','ku','maane'],w:'Solcellen gjør sollys om til strøm.'},
+  {k:['dam',null,'lampe'],a:'strom',o:['strom','melk','sky'],w:'Vannet i demningen lager strøm, og strømmen får lampa til å lyse.'},
+  {k:[null,'tre','baal','hender'],a:'sol',o:['sol','maane','sno'],w:'Treet vokste fordi det fikk lys fra sola.'}
+];
+const Q3 = [
+  ['sol','gress','ku'],
+  ['sol','celle','strom'],
+  ['sol','plante','hare','rev'],
+  ['sol','tre','baal','hender'],
+  ['sol','gress','ku','melk','sykler'],
+  ['sol','damp','sky','regn','dam','strom']
+];
+const Q4 = [
+  {v:['rev','hare','plante','sol'],d:[['tv','regn'],['stikk','sno'],['maane','lampe']]},
+  {v:['hender','baal','tre','sol'],d:[['tv','melk'],['fisk','stikk'],['maane','sno']]},
+  {v:['sykler','melk','ku','gress','sol'],d:[['stikk','sno'],['bil','lampe'],['baal','fisk'],['maane','strom']]},
+  {v:['lampe','strom','dam','regn','sky','damp','sol'],d:[['melk','fisk'],['ku','brod'],['bil','tv'],['hare','korn'],['rev','bil'],['maane','stikk']]}
+];
+
+const bland = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; };
+const bilde = k => { const it=I[k]; return it.s ? SVG[it.s] : `<span class="emo${it.sm?' sm':''}" aria-hidden="true">${it.e}</span>`; };
+const kort = (k,{tag='div',cls='',attr=''}={}) => `<${tag} class="kort ${cls}" ${attr}><span class="b">${bilde(k)}</span><span class="t">${I[k].t}</span></${tag}>`;
+const PIL = '<span class="pil" aria-hidden="true">→</span>';
+const TOM = (t='Hva mangler?',n='?') => `<div class="kort tom"><span class="b">${n}</span><span class="t">${t}</span></div>`;
+const ledd = (i,html) => i ? `<span class="ledd">${PIL}${html}</span>` : html;
+const kjede = (arr,hl=-1) => `<div class="kjede">${arr.map((k,i)=>ledd(i,k?kort(k,{cls:i===hl?'riktig':''}):TOM())).join('')}</div>`;
+const bunn = () => `<p class="melding" id="msg" aria-live="polite"></p><div class="knapper" id="kn"></div>`;
+const valg = o => `<div class="valg">${bland(o).map(k=>kort(k,{tag:'button',cls:'velg',attr:`data-k="${k}"`})).join('')}</div>`;
+const msg = (t,c) => { const m=$('#msg'); m.textContent=t; m.className='melding '+(c||''); };
+const knapper = (label,act) => { $('#kn').innerHTML = `<button class="knapp" data-act="${act}">${label}</button>`; $('#kn button').focus({preventScroll:true}); };
+
+let S = {};
+const sisteEnhet = () => S.i >= LV[S.n].units-1;
+const nesteTekst = () => sisteEnhet() ? 'Se resultatet ⭐' : 'Neste →';
+
+const LV = [
+  {navn:'Hvilken energiform?', tekst:'Se på bildet og velg riktig energi.', mini:'🔥 → 🌡️', v:1, units:Q1.length, total:Q1.length,
+   draw(){ const q=Q1[S.i]; const p=q.p==='sun'?SVG.sun:`<span class="emo" aria-hidden="true">${q.p}</span>`;
+     S.cur={a:q.a,w:q.w};
+     app.innerHTML=`<section class="spill"><div class="oppg"><div class="stor">${p}</div><p class="sp">${q.q}</p></div>${valg(q.o)}${bunn()}</section>`; }},
+  {navn:'Hva mangler?', tekst:'Finn kortet som passer i det tomme feltet.', mini:'☀️ → ❓ → 🐇', v:2, units:Q2.length, total:Q2.length,
+   draw(){ const q=Q2[S.i]; const h=q.k.indexOf(null);
+     S.cur={a:q.a,w:q.w,ok(){ const f=[...q.k]; f[h]=q.a; $('#kj').innerHTML=kjede(f,h); }};
+     app.innerHTML=`<section class="spill"><p class="sp">Hva mangler i energikjeden?</p><div id="kj">${kjede(q.k)}</div>${valg(q.o)}${bunn()}</section>`; }},
+  {navn:'Sett i rekkefølge', tekst:'Trykk på kortene i riktig rekkefølge.', mini:'☀️ → 🌱 → 🐄', v:3, units:Q3.length, total:Q3.length,
+   draw(){ tegn3(); }},
+  {navn:'Spor energien bakover', tekst:'Start ved slutten og finn veien tilbake til sola.', mini:'☀️ ← 🌿 ← 🐇 ← 🦊', v:4, units:Q4.length,
+   total:Q4.reduce((s,p)=>s+p.v.length-1,0),
+   draw(){ const p=Q4[S.i], v=p.v, j=S.j, svar=v[j+1];
+     const hittil=v.slice(0,j+1).reverse();
+     S.cur={a:svar,w:'',ok(){
+       if(svar==='sol'){ $('#kj').innerHTML=kjede([...v].reverse(),0); msg('Riktig! Alt begynte i sola! ☀️','ok'); knapper(nesteTekst(),'neste'); }
+       else { $('#kj').innerHTML=`<div class="kjede">${kort(svar,{cls:'riktig'})}${hittil.map(k=>ledd(1,kort(k))).join('')}</div>`; msg('Riktig! Hvor kom energien fra før det?','ok'); knapper('Videre →','videre'); }
+     }};
+     app.innerHTML=`<section class="spill"><p class="sp">Hvor kom energien fra?</p><div id="kj"><div class="kjede">${TOM('Hvor fra?')}${hittil.map(k=>ledd(1,kort(k))).join('')}</div></div>${valg([svar,...p.d[j]])}${bunn()}</section>`; }}
+];
+
+function velg(b){
+  const c=S.cur;
+  if(b.dataset.k===c.a){
+    b.classList.add('riktig');
+    app.querySelectorAll('.velg').forEach(x=>x.disabled=true);
+    if(S.first) S.score++;
+    S.first=false;
+    loest();
+    if(c.ok) c.ok();
+    if(S.n!==3){ msg('Riktig! '+c.w,'ok'); knapper(nesteTekst(),'neste'); }
+  } else {
+    b.classList.add('feil'); b.disabled=true; S.first=false;
+    msg('Ikke helt – prøv igjen!','no');
+  }
+}
+
+/* --- Sett i rekkefølge --- */
+function tegn3(){
+  const ch=Q3[S.i];
+  if(!S.r){ let p; do{ p=bland(ch); }while(p.every((k,i)=>k===ch[i])); S.r={slots:ch.map(()=>null),lock:ch.map(()=>false),pool:p,done:false,bad:[],m:'',mc:'',wait:false}; }
+  const r=S.r, stopp=r.done||r.wait;
+  const slots=ch.map((_,i)=>{ const k=r.slots[i];
+    const cls=(r.lock[i]?'riktig ':'')+(r.bad.includes(i)?'feil':'');
+    return ledd(i,k?kort(k,{tag:'button',cls,attr:`data-slot="${i}"${r.lock[i]||stopp?' disabled':''}`}):TOM(i===0?'Start her':'&nbsp;',i+1)); }).join('');
+  const pool=r.pool.map(k=>kort(k,{tag:'button',cls:'',attr:`data-pool="${k}"${stopp?' disabled':''}`})).join('');
+  const full=r.slots.every(Boolean);
+  const kn=r.done?`<button class="knapp" data-act="neste">${nesteTekst()}</button>`
+    :`<button class="knapp lys" data-act="tips"${stopp?' disabled':''}>💡 Tips</button><button class="knapp" data-act="sjekk"${!full||stopp?' disabled':''}>Sjekk ✓</button>`;
+  app.innerHTML=`<section class="spill"><p class="sp">Trykk på kortene i riktig rekkefølge. Start der energien begynner!</p>
+    <div class="kjede">${slots}</div>
+    ${r.done?'':`<div class="valg pool">${pool||'<p class="tomt">Alle kortene er lagt ut. Trykk «Sjekk».</p>'}</div>`}
+    <p class="melding ${r.mc}" id="msg" aria-live="polite">${r.m}</p><div class="knapper">${kn}</div></section>`;
+  if(r.done) app.querySelector('[data-act=neste]').focus({preventScroll:true});
+}
+function legg(k){ const r=S.r, i=r.slots.indexOf(null); if(i<0) return; r.slots[i]=k; r.pool=r.pool.filter(x=>x!==k); r.m=''; r.mc=''; tegn3(); }
+function ta(i){ const r=S.r; if(r.lock[i]||!r.slots[i]) return; r.pool.push(r.slots[i]); r.slots[i]=null; r.m=''; r.mc=''; tegn3(); }
+function ferdig3(){ loest(); const r=S.r; r.done=true; if(S.first) S.score++; r.m='Riktig! '+Q3[S.i].map(k=>I[k].t).join(' → '); r.mc='ok'; tegn3(); }
+function sjekk(){
+  const r=S.r, ch=Q3[S.i]; r.bad=[];
+  ch.forEach((k,i)=>{ if(r.slots[i]===k) r.lock[i]=true; else r.bad.push(i); });
+  if(!r.bad.length) return ferdig3();
+  S.first=false; r.wait=true; r.m='De grønne kortene er riktige. De røde går tilbake – prøv igjen!'; r.mc='no'; tegn3();
+  setTimeout(()=>{ if(S.r!==r) return; r.bad.forEach(i=>{ if(r.slots[i]){ r.pool.push(r.slots[i]); r.slots[i]=null; } }); r.bad=[]; r.wait=false; tegn3(); },1400);
+}
+function tips(){
+  const r=S.r, ch=Q3[S.i], i=r.lock.indexOf(false); if(i<0) return;
+  S.first=false; const k=ch[i];
+  if(r.slots[i]&&r.slots[i]!==k) r.pool.push(r.slots[i]);
+  const j=r.slots.indexOf(k); if(j>=0) r.slots[j]=null;
+  r.pool=r.pool.filter(x=>x!==k); r.slots[i]=k; r.lock[i]=true; r.bad=[];
+  r.m=`Kort nummer ${i+1} er «${I[k].t}».`; r.mc='';
+  if(r.lock.every(Boolean)) return ferdig3();
+  tegn3();
+}
+
+/* --- flyt --- */
+const KEY='folg-energien-ferdig';
+const hent=()=>{ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } };
+const lagre=n=>{ try{ const d=hent(); d[n]=Math.max(d[n]||0,S.stj); localStorage.setItem(KEY,JSON.stringify(d)); }catch(e){} };
+
+function prog(){
+  if(S.n==null){ $('#prog').innerHTML=''; return; }
+  $('#prog').innerHTML=Array.from({length:LV[S.n].units},(_,i)=>`<span class="prikk ${i<S.i?'f':i===S.i?'n':''}"></span>`).join('');
+}
+function start(n){ S={n,i:0,j:0,first:true,score:0,r:null}; $('#tittel').textContent=LV[n].navn; $('#hjem').hidden=false; tegn(); }
+function tegn(){ prog(); LV[S.n].draw(); window.scrollTo(0,0); }
+function neste(){ S.i++; S.j=0; S.first=true; S.r=null; if(S.i>=LV[S.n].units) slutt(); else tegn(); }
+function slutt(){
+  const tot=LV[S.n].total, x=S.score/tot; S.stj=x>=.9?3:x>=.6?2:1; lagre(S.n); prog();
+  const nx=LV[S.n+1];
+  app.innerHTML=`<section class="slutt"><div class="sol">${SVG.sun}</div>
+    <div class="stjerner" aria-label="${S.stj} av 3 stjerner">${[1,2,3].map(i=>`<span class="${i<=S.stj?'':'av'}">⭐</span>`).join('')}</div>
+    <h2>${['','Godt jobba!','Kjempebra!','Supert!'][S.stj]}</h2>
+    <p>Du fikk ${S.score} av ${tot} riktig på første forsøk.</p>
+    <div class="knapper"><button class="knapp lys" data-act="igjen">Spill igjen</button>${nx?`<button class="knapp" data-act="nesteniva">Neste: ${nx.navn}</button>`:''}<button class="knapp lys" data-act="meny">Til menyen</button></div></section>`;
+  app.querySelector('.knapp:not(.lys)')?.focus({preventScroll:true});
+}
+function meny(){
+  S={n:null}; $('#tittel').textContent='Følg energien!'; $('#hjem').hidden=true; prog();
+  const d=hent();
+  app.innerHTML=`<section class="hero"><div class="sol">${SVG.sun}</div><p>Nesten all energi på jorda kommer fra sola. Klarer du å følge energien?</p></section>
+    <div class="nivaer">${LV.map((l,i)=>`<button class="niva" data-start="${i}"><span class="mini" aria-hidden="true">${l.mini}</span><h2>${l.navn}</h2><p>${l.tekst}</p>
+      <span class="rad"><span class="vansk" aria-label="Vanskelighet ${l.v} av 4">${'●'.repeat(l.v)}${'○'.repeat(4-l.v)}</span>${d[i]?`<span class="merke">✓ ${'⭐'.repeat(d[i])}</span>`:''}</span></button>`).join('')}</div>
+    <div class="samlingrad"><button class="knapp gull" data-act="samling">🃏 Min samling · ${KORT.filter(c=>st.kort[c.id]).length} av ${KORT.length} kort</button></div>
+    <p class="tips">Tips: Spill gjerne felles på tavla først, og la elevene forklare hvorfor før dere trykker.</p>`;
+  window.scrollTo(0,0);
+}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||b.disabled) return; const d=b.dataset;
+  if(d.start!=null) return start(+d.start);
+  if(d.k) return velg(b);
+  if(d.pool) return legg(d.pool);
+  if(d.slot!=null) return ta(+d.slot);
+  if(d.vis) return vis(d.vis);
+  if(d.act==='nullstill'){ b.textContent='Trykk igjen for å slette alle kortene'; b.dataset.act='nullstill2'; return; }
+  if(d.act==='nullstill2'){ st={n:0,kort:{}}; lagreSt(); pill(); return samling(); }
+  if(d.act==='samling') return samling();
+  ({neste, videre(){ S.j++; S.first=true; tegn(); }, sjekk, tips, igjen(){ start(S.n); }, nesteniva(){ start(S.n+1); }, meny})[d.act]?.();
+});
+$('#hjem').addEventListener('click',meny);
+$('#fs').addEventListener('click',()=>{
+  try{ const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); p&&p.catch(()=>{}); }catch(e){}
+});
+
+/* --- samlekort og lykkehjul --- */
+SVG.jupiter=`<svg class="ikon" viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="jc"><circle cx="50" cy="50" r="42"/></clipPath></defs><g clip-path="url(#jc)"><rect width="100" height="100" fill="#e9c08a"/><rect y="22" width="100" height="9" fill="#c98a52"/><rect y="38" width="100" height="6" fill="#f6dcb0"/><rect y="50" width="100" height="10" fill="#b8763e"/><rect y="68" width="100" height="7" fill="#d9a46c"/><rect y="80" width="100" height="6" fill="#c98a52"/><ellipse cx="64" cy="62" rx="10" ry="6" fill="#c0392b" stroke="#8e2a1f" stroke-width="1.5"/></g><circle cx="50" cy="50" r="42" fill="none" stroke="#8a5a2e" stroke-width="2.5"/><ellipse cx="36" cy="30" rx="12" ry="6" fill="#fff" opacity=".35"/></svg>`;
+SVG.lisbeth=`<svg class="ikon" viewBox="0 0 100 100" aria-hidden="true"><path d="M74 60q7-8 12-1L84 97" stroke="#8b5a2b" stroke-width="4.5" fill="none" stroke-linecap="round"/><ellipse cx="41" cy="95" rx="7" ry="3.2" fill="#1b4f8a"/><ellipse cx="59" cy="95" rx="7" ry="3.2" fill="#1b4f8a"/><path d="M50 4C47 12 18 42 18 62a32 31 0 0 0 64 0C82 42 53 12 50 4Z" fill="#5fb4ff" stroke="#1b4f8a" stroke-width="3" stroke-linejoin="round"/><path d="M50 10C46 20 26 42 25 60a25 24 0 0 0 10 19" fill="none" stroke="#a9dcff" stroke-width="3" stroke-linecap="round" opacity=".7"/><ellipse cx="34" cy="44" rx="4" ry="8" transform="rotate(25 34 44)" fill="#fff" opacity=".8"/><circle cx="31" cy="70" r="4.5" fill="#ff8fa3" opacity=".6"/><circle cx="69" cy="70" r="4.5" fill="#ff8fa3" opacity=".6"/><path d="M32 51q7-6 15-1M53 50q8-5 15 1" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="40" cy="60" r="7.5" fill="#fff" fill-opacity=".35" stroke="#2b2b2b" stroke-width="2.5"/><circle cx="60" cy="60" r="7.5" fill="#fff" fill-opacity=".35" stroke="#2b2b2b" stroke-width="2.5"/><path d="M47.5 60h5" stroke="#2b2b2b" stroke-width="2.5"/><circle cx="40" cy="61" r="2.2" fill="#2b2b2b"/><circle cx="60" cy="61" r="2.2" fill="#2b2b2b"/><path d="M40 78q4 13 10 14q6-1 10-14q-10 6-20 0Z" fill="#fff" stroke="#b9c7d6" stroke-width="1.2"/><path d="M37 74q6-7 13-2q7-5 13 2q-6 5-13 1q-7 4-13-1Z" fill="#fff" stroke="#b9c7d6" stroke-width="1.2"/><circle cx="77" cy="73" r="4.5" fill="#5fb4ff" stroke="#1b4f8a" stroke-width="2"/></svg>`;
+
+const R={b:{navn:'Vanlig',stj:1,g:3},g:{navn:'Skjelden',stj:2,g:5},r:{navn:'Mytisk',stj:3,g:8},l:{navn:'Legendarisk',stj:4,g:12}};
+const FARGE={b:'#2f7cf6',g:'#f5b301',r:'#e63946',l:'#9b5de5'};
+const KORT=[
+  {id:'oslo',r:'b',e:'🏙️',t:'Oslo',f:'Norges hovedstad. Her bor over 700 000 mennesker.'},
+  {id:'tromso',r:'b',e:'🌌',t:'Tromsø',f:'Her kan du se nordlys danse på himmelen om vinteren.'},
+  {id:'elg',r:'b',e:'🦌',t:'Elgen',f:'Skogens konge kan veie over 500 kilo.'},
+  {id:'preik',r:'b',e:'⛰️',t:'Preikestolen',f:'En flat fjellhylle 604 meter over Lysefjorden.'},
+  {id:'brunost',r:'b',e:'🧀',t:'Brunost',f:'En brun og søt ost som nesten bare spises i Norge.'},
+  {id:'lunde',r:'b',e:'🐦',t:'Lundefuglen',f:'Har et fargesterkt nebb og dykker etter fisk.'},
+  {id:'brugde',r:'b',e:'🦈',t:'Brugda',f:'Verdens nest største fisk – men den spiser bare plankton.'},
+  {id:'pinnsvin',r:'b',e:'🦔',t:'Pinnsvinet',f:'Sover gjennom hele vinteren.'},
+  {id:'fjord',r:'b',e:'🌊',t:'Sognefjorden',f:'Norges lengste fjord – over 200 kilometer lang.'},
+  {id:'ski',r:'b',e:'⛷️',t:'Skiløperen',f:'Nordmenn sies å bli født med ski på beina.'},
+  {id:'blaahval',r:'g',e:'🐋',t:'Blåhvalen',f:'Verdens største dyr – større enn de største dinosaurene.'},
+  {id:'everest',r:'g',e:'🏔️',t:'Mount Everest',f:'Verdens høyeste fjell: 8 849 meter.'},
+  {id:'maanen',r:'g',e:'🌕',t:'Månen',f:'Astronautene brukte omtrent tre dager på å reise dit.'},
+  {id:'eiffel',r:'g',e:'🗼',t:'Eiffeltårnet',f:'Står i Paris og er 330 meter høyt.'},
+  {id:'pyramide',r:'g',e:'🏜️',t:'Pyramidene',f:'De største pyramidene i Egypt er over 4 500 år gamle.'},
+  {id:'gepard',r:'g',e:'🐆',t:'Geparden',f:'Verdens raskeste landdyr – like rask som en bil på motorveien.'},
+  {id:'amazonas',r:'g',e:'🦜',t:'Amazonas',f:'Verdens største regnskog, full av papegøyer og aper.'},
+  {id:'frihet',r:'g',e:'🗽',t:'Frihetsgudinnen',f:'En gave fra Frankrike til USA. Hun står i New York.'},
+  {id:'muren',r:'g',e:'🧱',t:'Den kinesiske mur',f:'En mur som er flere tusen kilometer lang.'},
+  {id:'vulkan',r:'g',e:'🌋',t:'Vulkanen',f:'Dypt inne i jorda er det så varmt at stein smelter.'},
+  {id:'troll',r:'r',e:'👹',t:'Trollet',f:'I eventyrene sprekker trollet hvis det ser sola!'},
+  {id:'drage',r:'r',e:'🐉',t:'Dragen',f:'Et sagnvesen som spruter ild og vokter skatter.'},
+  {id:'kraken',r:'r',e:'🐙',t:'Kraken',f:'Et kjempemonster fra havet i gamle norske sagn.'},
+  {id:'enhjorning',r:'r',e:'🦄',t:'Enhjørningen',f:'Er faktisk Skottlands nasjonaldyr!'},
+  {id:'tor',r:'r',e:'🔨',t:'Tor',f:'Tordenguden i norrøn mytologi. Hammeren hans heter Mjølner.'},
+  {id:'fenris',r:'r',e:'🐺',t:'Fenrisulven',f:'En kjempeulv fra norrøne myter som gudene bandt fast.'},
+  {id:'jupiter',r:'r',s:'jupiter',t:'Jupiter',f:'Den største planeten. Over 1 300 jorder får plass inni.'},
+  {id:'saturn',r:'r',e:'🪐',t:'Saturn',f:'Ringene er laget av is og stein.'},
+  {id:'svarthull',r:'r',e:'🕳️',t:'Svart hull',f:'Så sterk tyngdekraft at ikke engang lys slipper ut.'},
+  {id:'sola',r:'r',s:'sun',t:'Sola',f:'En stjerne! 109 jorder får plass på rad over den.'},
+  {id:'lisbeth',r:'l',s:'lisbeth',t:'Lisbeth dråpe',f:'Den legendariske dråpen! Hun har reist fra havet til skyene og tilbake utallige ganger.'}
+];
+const SKEY='folg-energien-samling';
+let st=(()=>{ try{ const d=JSON.parse(localStorage.getItem(SKEY)); if(d&&d.kort) return d; }catch(e){} return {n:0,kort:{}}; })();
+const lagreSt=()=>{ try{ localStorage.setItem(SKEY,JSON.stringify(st)); }catch(e){} };
+const GN=[[8,14],[84,9],[14,46],[86,38],[9,80],[86,74],[48,4],[28,30],[70,27],[22,63],[78,57],[52,91]];
+const kortBilde=c=>c.s?SVG[c.s]:`<span class="emo" aria-hidden="true">${c.e}</span>`;
+function samlekort(c,{liten=false,ant=0}={}){
+  return `<div class="sk r-${c.r}${liten?' liten':''}"><div class="sk-inn">${c.r==='r'||c.r==='l'?'<div class="holo"></div>':''}<div class="sk-top"><span class="sk-kl">${R[c.r].navn}</span><span class="sk-stj">${'★'.repeat(R[c.r].stj)}</span></div><div class="sk-bilde">${kortBilde(c)}</div><div class="sk-navn">${c.t}</div><div class="sk-fakta">${c.f}</div></div>${GN.slice(0,R[c.r].g).map(([x,y],i)=>`<span class="gn" style="left:${x}%;top:${y}%;font-size:${(0.6+(i%3)*0.25).toFixed(2)}em;animation-delay:${((i*0.37)%2.2).toFixed(2)}s">✦</span>`).join('')}<div class="sk-glans"></div>${ant>1?`<span class="ant">×${ant}</span>`:''}</div>`;
+}
+let venter=false;
+function pill(){ const k=venter?5:st.n%5, p=$('#pill');
+  p.innerHTML=`<span aria-hidden="true">🎡</span>${[0,1,2,3,4].map(i=>`<i class="${i<k?'p':''}"></i>`).join('')}`;
+  p.setAttribute('aria-label',`${k} av 5 oppgaver til neste hjulspinn`); p.title=`${k} av 5 til neste hjulspinn`; }
+function loest(){ st.n++; lagreSt(); if(st.n%5===0){ venter=true; setTimeout(aapneHjul,1200); } pill(); }
+
+const SEG=[['b',72],['g',50.4],['r',18],['b',72],['g',50.4],['r',18],['b',72],['l',7.2]];
+const pt=(a,rad)=>[(rad*Math.sin(a*Math.PI/180)).toFixed(2),(-rad*Math.cos(a*Math.PI/180)).toFixed(2)];
+const HJUL=(()=>{ let a=0; return '<svg viewBox="-100 -100 200 200" aria-hidden="true">'+SEG.map(([k,sp])=>{
+  const a0=a,a1=a+sp; a=a1; const [x0,y0]=pt(a0,98),[x1,y1]=pt(a1,98), m=a0+sp/2;
+  return `<path d="M0 0L${x0} ${y0}A98 98 0 0 1 ${x1} ${y1}Z" fill="${FARGE[k]}" stroke="#fff" stroke-width="1.5"/><text transform="rotate(${m}) translate(0,-60) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-size="${k==='l'?9:k==='r'?10:13}" font-weight="900" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="2.5" paint-order="stroke" font-family="Nunito,sans-serif">${k==='l'?'★':R[k].navn}</text>`;
+}).join('')+'<circle r="17" fill="#fff"/><circle r="11" fill="#ffc928"/></svg>'; })();
+
+const lag=$('#lag'), li=$('#laginn'); let rot=0, spinner=false;
+function aapneHjul(){ rot=0; spinner=false; lag.hidden=false;
+  li.innerHTML=`<h2>Du har løst 5 oppgaver! 🎉</h2><p>Spinn hjulet og vinn et samlekort.</p><div class="hjul-wrap"><div class="peker"></div><div class="hjul" id="hjul">${HJUL}</div></div><div class="legende">${['b','g','r','l'].map(k=>`<span style="--c:${FARGE[k]}">${R[k].navn}</span>`).join('')}</div><button class="knapp gull" data-lag="spinn">Spinn! 🎡</button>`;
+  li.querySelector('button').focus({preventScroll:true}); }
+const trekk=()=>{ const x=Math.random(); return x<.02?'l':x<.12?'r':x<.40?'g':'b'; };
+function spinn(b){ if(spinner) return; spinner=true; b.disabled=true; const r=trekk();
+  let a0=0; const c=[]; SEG.forEach(([k,sp])=>{ if(k===r) c.push([a0,sp]); a0+=sp; });
+  const [s,sp]=c[Math.floor(Math.random()*c.length)], a=s+sp*(.2+.6*Math.random());
+  rot=rot-(rot%360)+360*6+(360-a); $('#hjul').style.transform=`rotate(${rot}deg)`;
+  setTimeout(()=>visKort(r), matchMedia('(prefers-reduced-motion: reduce)').matches?300:4500); }
+function tilt(el){
+  el.addEventListener('pointermove',e=>{ const q=el.getBoundingClientRect(), x=(e.clientX-q.left)/q.width-.5, y=(e.clientY-q.top)/q.height-.5;
+    el.style.transform=`perspective(700px) rotateY(${(x*20).toFixed(1)}deg) rotateX(${(-y*20).toFixed(1)}deg)`; });
+  el.addEventListener('pointerleave',()=>{ el.style.transform=''; });
+}
+function feiring(n){ const f=document.createElement('div'); f.className='feiring';
+  f.innerHTML=Array.from({length:n},(_,i)=>{ const v=Math.random()*Math.PI*2, d=180+Math.random()*320;
+    return `<span style="--x:${Math.round(Math.cos(v)*d)}px;--y:${Math.round(Math.sin(v)*d)}px;animation-delay:${(Math.random()*.3).toFixed(2)}s">${i%2?'✨':'⭐'}</span>`; }).join('');
+  document.body.appendChild(f); setTimeout(()=>f.remove(),2600); }
+function storKort(id){ const vk=$('#vk'); vk.querySelector('.sk').style.setProperty('--w','min(72vw,42vh,290px)'); tilt(vk);
+  vk.addEventListener('animationend',e=>{ if(e.target===vk) vk.classList.remove('flipp'); }); }
+function visKort(r){
+  const ut=KORT.filter(c=>c.r===r), c=ut[Math.floor(Math.random()*ut.length)], n=(st.kort[c.id]||0)+1;
+  st.kort[c.id]=n; lagreSt();
+  li.innerHTML=`<h2>${r==='l'?'<span class="regnbue">LEGENDARISK!</span>':R[r].navn+'!'}</h2><div class="flipp" id="vk">${samlekort(c)}</div><p>${n===1?'Nytt kort i samlingen din!':`Du har dette kortet fra før. Nå har du ${n}.`}</p><button class="knapp gull" data-lag="lukk">Legg i samlingen ✓</button>`;
+  storKort(); if(r==='l'||r==='r') feiring(r==='l'?44:16);
+  li.querySelector('.knapp').focus({preventScroll:true}); }
+function vis(id){ const c=KORT.find(k=>k.id===id); lag.hidden=false;
+  li.innerHTML=`<div class="flipp" id="vk">${samlekort(c,{ant:st.kort[id]})}</div><button class="knapp gull" data-lag="lukk">Lukk</button>`;
+  storKort(); li.querySelector('.knapp').focus({preventScroll:true}); }
+lag.addEventListener('click',e=>{ const b=e.target.closest('[data-lag]'); if(!b||b.disabled) return;
+  if(b.dataset.lag==='spinn') return spinn(b);
+  lag.hidden=true; li.innerHTML=''; venter=false; pill(); });
+function samling(){
+  S={n:null}; $('#tittel').textContent='Min samling'; $('#hjem').hidden=false; prog();
+  const eier=KORT.filter(c=>st.kort[c.id]).length;
+  app.innerHTML=`<section class="samling"><p class="sp" style="margin:6px auto 0">Du har ${eier} av ${KORT.length} kort</p>${['b','g','r','l'].map(r=>{ const ks=KORT.filter(c=>c.r===r), har=ks.filter(c=>st.kort[c.id]).length;
+    return `<h2><span class="dott" style="background:${FARGE[r]}"></span>${R[r].navn} ${'★'.repeat(R[r].stj)} <small>${har} av ${ks.length}</small></h2><div class="grid">${ks.map(c=>st.kort[c.id]
+      ?`<button class="skknapp" data-vis="${c.id}" aria-label="${c.t}">${samlekort(c,{liten:true,ant:st.kort[c.id]})}</button>`
+      :`<div class="sk r-${r} las liten" aria-label="Ukjent kort"><div class="sk-inn"><span class="sp-m">?</span></div></div>`).join('')}</div>`; }).join('')}
+    <div class="samlingrad"><button class="knapp lys" data-act="nullstill">Nullstill samlingen</button></div></section>`;
+  window.scrollTo(0,0); }
+pill();
+meny();
+}
+</script>
+</body>
+</html>
