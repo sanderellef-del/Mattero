@@ -1,1 +1,710 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jorda og sola</title>
+<meta name="claude:search" content="Interaktiv 3D-modell av jorda i bane rundt sola, med skrå akse og en figur i Norge, for undervisning om årstider, dag og natt, midnattssol og mørketid. Elevene kan løse oppgaver i modusen Flaggjakt ved å flytte jorda rundt sola og snurre den, og planter et flagg på jorda for hvert tredje riktige svar. Mørk nattehimmel med lavpolygon-jord og glødende sol, laget for prosjektor på barnetrinnet.">
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rolig og tydelig, for elever på barnetrinnsnivå, laget for prosjektor
+   IDEA: et planetarium-bord – en mekanisk modell av jorda og sola du kan dreie på
+   PICTURE: lavpolygon-jord med kontinenter, skrå akse, figur i Norge, sol som glør
+   COLOUR and TYPE: nattehimmel #070c24, solgul #ffc23a, figuroransje #ff6b4a; Atkinson Hyperlegible
+   LAYOUT: modellen fyller skjermen, info-kort oppe til venstre, kontroller i bunnen
+   FLAGGJAKT: oppgavemodus der tekst-hint skjules til eleven har svart; hvert 3. riktige svar planter et flagg */
+:root{color-scheme:dark;--bg:#070c24;--panel:#111a40;--panel2:#1d2858;--ink:#f4f1e8;--mute:#aab3d6;--sun:#ffc23a;--hot:#ff6b4a;--line:#2b3874}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden}
+.app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px}
+h1{font-size:30px;line-height:1.05;margin:0 auto 0 0}
+button{font:inherit;color:inherit;background:var(--panel2);border:0;border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{background:#28346c}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{background:var(--sun);color:#1d1400;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid #8fb4ff;outline-offset:2px}
+.seg{display:flex;gap:4px;background:var(--panel);border-radius:16px;padding:4px}
+.seg button{border-radius:12px}
+.stage{position:relative;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+.info{position:absolute;left:12px;top:10px;width:min(340px,calc(100% - 24px));background:rgba(10,16,46,.88);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.big{font-size:24px;font-weight:700;line-height:1.15}
+#infoText{margin-top:4px}
+#infoText b{color:var(--sun)}
+.locs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.locs button{flex:1 1 auto;padding:6px 10px}
+#sky{display:block;width:100%;height:auto;border-radius:10px;margin-top:10px}
+.cap{font-size:13px;color:var(--mute);margin-top:4px}
+.hint{position:absolute;right:12px;bottom:8px;color:var(--mute);font-size:13px;text-align:right;pointer-events:none}
+.controls{display:grid;gap:8px;padding:10px 16px 12px;background:var(--panel);border-top:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.row>label{font-weight:700;width:7.5em}
+.val{width:8.5em;font-weight:700;color:var(--sun);white-space:nowrap}
+input[type=range]{flex:1 1 200px;height:44px;margin:0;accent-color:var(--sun)}
+input[type=range]:disabled{opacity:.35}
+.play{width:11.5em}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick button{padding:6px 12px}
+#spinBtn{margin-left:auto}
+.dlg{position:absolute;inset:0;background:rgba(3,6,20,.65);display:none;place-items:center;padding:14px}
+.dlg.open{display:grid}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;width:min(600px,100%);max-height:100%;overflow:auto;padding:18px 22px}
+.card h2{margin:0 0 10px;font-size:26px}
+.card ol{padding-left:1.3em;margin:0}
+.card li{margin:0 0 12px}
+.card summary{cursor:pointer;color:var(--sun);min-height:32px;padding-top:4px}
+.cardtop{display:flex;justify-content:space-between;align-items:start;gap:10px}
+
+/* ---------- Flaggjakt ---------- */
+.coll{display:none;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.app.game .coll{display:flex}
+#strip{display:block;width:377px;max-width:100%;height:auto}
+.task{display:none}
+.app.game .task{display:block}
+.app.game #infoTitle,.app.game #infoText,.app.game #nearBox{display:none}
+.app.game .info{width:min(390px,calc(100% - 24px))}
+.app.game #row2,.app.game .play{display:none}
+.app.game .row>label{width:11em}
+.app.game:not(.revealed) .val{visibility:hidden}
+.tk-top{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);font-weight:700}
+.tk-new{background:var(--hot);color:#fff;border-radius:999px;padding:1px 10px;font-size:13px}
+.tk-q{font-size:21px;line-height:1.25;margin:4px 0 10px}
+.tk-q b{color:var(--sun)}
+.tk-act{display:flex;gap:8px;flex-wrap:wrap}
+.tk-act button{flex:1 1 auto;font-weight:700}
+.tk-act .go{background:var(--sun);color:#1d1400}
+.tk-act .go:hover{background:#ffd266}
+.tk-fb{margin-top:8px}
+.tk-fb:empty{display:none}
+.tk-fb.ok{color:#a8f0b8}
+.tk-fb.no{color:#ffd0c2}
+.tk-fb b{color:inherit}
+.tk-fb .tip{display:block;color:var(--ink);margin-top:6px}
+.tk-fb .fasit{display:block;color:var(--mute);font-size:14px;margin-top:6px}
+.tk-fb .fasit b{color:var(--ink)}
+.tk-talk{margin-top:8px;padding:8px 10px;border-radius:10px;background:#24306a;border-left:4px solid var(--sun)}
+#tkNext{margin-top:10px;width:100%;background:var(--sun);color:#1d1400;font-weight:700}
+.tk-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.tk-foot button{min-height:32px;padding:4px 10px;font-size:13px;background:transparent;border:1px solid var(--line)}
+.dots{color:var(--sun);letter-spacing:3px;font-size:15px}
+.flagcard{text-align:center;width:min(420px,100%)}
+#bigFlag{display:block;width:240px;height:160px;margin:6px auto 12px;border-radius:6px;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.5)}
+.flagcard p{margin:0 0 14px;font-size:19px}
+.flagcard p b{color:var(--sun)}
+.flagcard .cap2{font-size:15px;color:var(--mute)}
+#fClose{background:var(--sun);color:#1d1400;font-weight:700;width:100%}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.dlg.open .flagcard{animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+@media(prefers-reduced-motion:reduce){.dlg.open .flagcard{animation:none}}
+
+@media(max-width:760px){h1{font-size:22px}.row>label{width:auto}.val{width:auto}.play{width:auto}#spinBtn{margin-left:0}.info{font-size:15px;width:min(260px,calc(100% - 24px))}.big{font-size:19px}.hint{display:none}.app.game .row>label{width:auto}.tk-q{font-size:18px}}
+@media(max-height:620px){.info .cap{display:none}#sky{max-height:90px;object-fit:cover}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <h1>Jorda og sola</h1>
+    <div class="coll" id="coll" aria-live="polite"><span>Flagg: <span id="collN">0</span>/20</span><canvas id="strip" width="754" height="22" aria-hidden="true"></canvas></div>
+    <div class="seg" role="group" aria-label="Velg perspektiv">
+      <button id="vSpace" aria-pressed="true">Verdensrommet</button>
+      <button id="vNear" aria-pressed="false">Nærbilde av jorda</button>
+    </div>
+    <button id="gameBtn" aria-pressed="false">Flaggjakt</button>
+    <button id="openTasks">Oppdrag</button>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="c" aria-label="3D-modell av jorda og sola. Dra for å snu modellen."></canvas>
+    <div class="info" aria-live="polite">
+      <div class="big" id="infoTitle">21. juni</div>
+      <div id="infoText"></div>
+      <div id="nearBox" hidden>
+        <div class="locs" role="group" aria-label="Hvor står figuren?">
+          <button data-loc="0" aria-pressed="true">Oslo</button>
+          <button data-loc="1" aria-pressed="false">Tromsø</button>
+          <button data-loc="2" aria-pressed="false">Ekvator</button>
+        </div>
+        <canvas id="sky" width="640" height="240" aria-label="Himmelen slik figuren ser den"></canvas>
+        <div class="cap">Slik ser himmelen ut for figuren når den ser mot sør.</div>
+      </div>
+      <div class="task" id="taskBox">
+        <div class="tk-top"><span id="tkLvl">Nivå 1</span><span class="tk-new" id="tkNew" hidden>Ny oppgavetype!</span></div>
+        <div class="tk-q" id="tkQ"></div>
+        <div class="tk-act" id="tkAct"></div>
+        <div class="tk-fb" id="tkFb"></div>
+        <div class="tk-talk" id="tkTalk" hidden></div>
+        <button id="tkNext" hidden>Neste oppgave →</button>
+        <div class="tk-foot">
+          <span>Riktige svar: <b id="tkN">0</b> · Neste flagg: <span class="dots" id="tkDots" aria-hidden="true">○○○</span></span>
+          <button id="tkReset">Start på nytt</button>
+        </div>
+      </div>
+    </div>
+    <div class="hint">Dra for å snu · rull for å zoome · dobbeltklikk for å nullstille<br>Modellen er ikke i riktig målestokk</div>
+
+    <div class="dlg" id="tasks" role="dialog" aria-modal="true" aria-labelledby="tTitle">
+      <div class="card">
+        <div class="cardtop"><h2 id="tTitle">Oppdrag</h2><button id="closeTasks">Lukk</button></div>
+        <ol>
+          <li>Trykk på <b>Sommer</b>. Heller nordpolen <i>mot</i> sola eller <i>bort fra</i> sola?
+            <details><summary>Vis svar</summary>Mot sola. Da får vi i Norge mye lys – det er sommer.</details></li>
+          <li>Trykk på <b>Vinter</b>. Hvor heller nordpolen nå?
+            <details><summary>Vis svar</summary>Bort fra sola. Vi får lite lys – det er vinter. Aksen peker likevel samme vei i rommet hele året!</details></li>
+          <li>Gå til <b>Nærbilde</b>. Er det dag eller natt hos figuren klokka 12? Og klokka 24?
+            <details><summary>Vis svar</summary>Klokka 12 er Norge vendt mot sola (dag). Klokka 24 har jorda snurret en halv runde, og Norge er på skyggesiden (natt).</details></li>
+          <li>Velg <b>Tromsø</b> og <b>Sommer</b>. Spill av døgnet. Går sola ned?
+            <details><summary>Vis svar</summary>Nei! Figuren er i lyset hele døgnet. Det kalles midnattssol.</details></li>
+          <li>Velg <b>Tromsø</b> og <b>Vinter</b>. Kommer sola opp?
+            <details><summary>Vis svar</summary>Nei. Figuren er i skyggen hele døgnet. Det kalles mørketid.</details></li>
+          <li>Sammenlign <b>Oslo</b> og <b>Ekvator</b> om sommeren og om vinteren. Hvor blir det størst forskjell på lyse timer?
+            <details><summary>Vis svar</summary>I Oslo. Ved ekvator er det omtrent 12 timer lys hele året.</details></li>
+          <li>Spill av året og se på jorda. Hvorfor blir den utydelig?
+            <details><summary>Vis svar</summary>Jorda snurrer rundt seg selv én gang hvert døgn – 365 ganger på én tur rundt sola. Det går så fort at vi ikke klarer å se kontinentene.</details></li>
+          <li>Trykk på <b>Aksen: skrå</b> så den blir rett. Spill av året. Blir det sommer og vinter nå?
+            <details><summary>Vis svar</summary>Nei. Uten skrå akse blir det like mye lys hele året. Det er den skrå aksen som gir oss årstider.</details></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="dlg" id="flagDlg" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+      <div class="card flagcard">
+        <h2 id="fTitle">Nytt flagg! 🎉</h2>
+        <canvas id="bigFlag" width="480" height="320" aria-hidden="true"></canvas>
+        <p id="fText"></p>
+        <button id="fClose">Finn flagget på jorda</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="row">
+      <label for="day" id="lDay">Tid på året</label>
+      <span class="val" id="dayVal">21. juni</span>
+      <input type="range" id="day" min="0" max="364" step="1" value="171">
+      <button class="play" id="playYear">▶ Spill av året</button>
+    </div>
+    <div class="row" id="row2">
+      <div class="quick" role="group" aria-label="Hopp til årstid">
+        <button data-day="354">Vinter</button>
+        <button data-day="78">Vår</button>
+        <button data-day="171">Sommer</button>
+        <button data-day="264">Høst</button>
+      </div>
+      <button id="spinBtn" aria-pressed="true">Snurring: på</button>
+      <button id="tiltBtn" aria-pressed="true">Aksen: skrå</button>
+    </div>
+    <div class="row">
+      <label for="hour" id="lHour">Klokkeslett</label>
+      <span class="val" id="hourVal">kl. 12:00</span>
+      <input type="range" id="hour" min="0" max="24" step="0.25" value="12">
+      <button class="play" id="playDay">▶ Spill av døgnet</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d'),skyC=$('sky'),sx=skyC.getContext('2d'),stage=$('stage'),app=$('app');
+const D=Math.PI/180,TILT=23.44*D,RO=10,SUNR=2.4,SOL=171;
+const MON=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
+const MD=[31,28,31,30,31,30,31,31,30,31,30,31];
+const LOCS=[{p:'i Oslo',lat:59.9,lon:10.75},{p:'i Tromsø',lat:69.65,lon:18.96},{p:'ved ekvator',lat:0,lon:20}];
+const S={day:SOL,hour:12,near:0,tilt:1,loc:0,pY:0,pD:0,spin:1,game:0};
+let U=[{az:0,el:0,z:1},{az:0,el:0,z:1}],K=0,B=0,GO=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- vektorer ---------- */
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const nrm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l]};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sph=(la,lo)=>[Math.cos(la)*Math.cos(lo),Math.sin(la),-Math.cos(la)*Math.sin(lo)];
+
+/* ---------- kontinenter (grove omriss, lengde/bredde) ---------- */
+const LAND=[
+[-168,66,-162,70,-156,71.3,-141,69.7,-128,70,-115,68.5,-100,68,-95,72,-85,70,-82,66,-88,64,-94,60,-92,57,-82,55,-79,52,-78,57,-77,62,-72,61.5,-70,59,-65,60,-61,56,-56,52,-59,48,-65,49,-64,45.5,-66,44,-70,43.5,-70,41.7,-74,40.5,-76,38,-76,35,-78,34,-81,31.5,-80,27,-80.4,25.2,-81.8,26,-83,29,-85,30,-89,30.2,-91,29.3,-94,29.6,-97,27.8,-97.5,25,-97.5,22,-96,19.2,-94,18.2,-91,18.6,-90.4,21,-87,21.5,-88,18,-88.6,15.8,-84,15.8,-83.4,12,-83.6,10.5,-81,8.8,-79,9.5,-77.5,8.6,-77.4,7.5,-78.5,7,-80.5,7.4,-82,8,-85.7,10,-86,11.5,-87.6,13.2,-91.5,14,-94,16,-96.5,15.7,-100,17,-105.5,20,-105,21.7,-106.5,23.2,-109,25.8,-112,29,-114.7,31.7,-112.5,28,-110,24,-109.5,23,-112,25.5,-114.5,28,-116,30.5,-117.1,32.5,-118.5,34,-120.6,34.6,-121.9,36.6,-123.8,39.5,-124.2,42,-124,46,-124.7,48.4,-123,49,-125,50,-128,51,-130.5,54,-133,57,-136,58.5,-140,59.8,-144,60,-148,60.6,-151.5,59.2,-154,57.5,-158,56,-162,55,-164.5,54.3,-158,58.5,-162,60,-165,61,-164.5,63,-161,64.5,-166.5,65.2],
+[-80,73.7,-71,71,-66,68,-62,66.5,-65,63,-72,63.5,-78,64.5,-74,67.5,-82,69.5,-89,71.5],
+[-120,75,-117,77,-105,79,-90,81,-70,83,-62,82,-75,79,-80,76.5,-95,75,-110,75.5],
+[-125,72,-120,74.5,-105,73.5,-101,70,-110,68.8,-118,70,-123,70.5],
+[-77,8,-72,12,-63,11,-60,8,-52,5,-50,0,-44,-2,-35,-5,-35,-9,-39,-15,-41,-22,-48,-26,-53,-34,-58,-38,-62,-39,-65,-42,-67,-46,-69,-51,-68,-55,-72,-53,-75,-48,-74,-42,-73,-37,-71,-30,-70,-18,-76,-14,-81,-6,-80,-2,-80,1,-78,4],
+[-85,22,-80,23,-74,20,-77,20],
+[-9,37,-9,43,-2,43.5,-1,46,-4.5,48,-1.5,49.5,2,51,5,53,8,54,8,57,10,57.7,10.5,55,12,54.5,14,54,19,54.5,21,57,24,59.3,30,60,22.5,60.3,21.5,63,25.5,65.5,21.5,65.5,17.5,62.5,18.5,60,16.5,57,13,55.5,11.5,58,10.5,59.5,7,58,5,59,5,62,10,64,14,67,18,69.7,25,71.1,31,70,41,67,44,68.3,54,68.5,60,69,68,70,73,72.5,80,73.5,90,75.5,105,78,113,74,130,72,140,72,160,70,170,70,180,69,180,65,178,64,170,60,163,56,160,51,156,57,150,59,142,59,136,54,141,52,140,48,135,43,130,42,129,35,126,35,126,38,125,40,121,40,122,37,119,35,121,31,122,29,119,25,114,22,110,21,108,21,106,18,109,12,105,9,103,10,100,13,100,8,103,1.5,101,3,98,8,98,16,94,18,92,22,88,22,86,20,80,15,80,10,77,8,73,16,72,21,67,24,62,25,57,26,50,30,48,29.5,51,24,56,24,59,22,55,17,52,16,44,12.5,43,15,39,21,35,28,34.5,29.5,32.5,30,34,31.3,35,33,36,36,30,36.3,27,37,26,40,23,40,24,38,22,37,21,39,19.5,42,16,43.5,13.5,45.5,12.3,44.5,16,41.5,18.5,40,16,38,15.5,40,12,42,10,44,7,43.5,3,43,3,42,0,39,-1,37.5,-5,36],
+[-180,65,-180,69,-175,67.5,-170,66,-172,64.5],
+[-17,21,-16,24,-13,28,-10,30,-9,33,-6,36,0,36,10,37,11,34,20,31,25,32,30,31,32,31,34,28,37,22,39,16,43,12,51,12,51,10,47,4,42,-1,40,-5,40,-10,40,-15,35,-20,35,-24,33,-27,30,-31,26,-34,20,-35,18,-32,17,-28,15,-25,12,-18,13,-12,12,-5,9,-1,9,4,6,4,2,6,-3,5,-8,4.5,-12,7.5,-15,11,-17,15],
+[44,-25,47,-25,50,-15,49,-12,44,-16],
+[114,-22,114,-26,115,-34,118,-35,124,-34,129,-31.5,132,-32,135,-35,138,-35,140,-38,144,-38.5,147,-38,150,-37,153,-31,153,-25,150,-22,146,-19,145,-15,143,-11,142,-14,141,-17,137,-16,136,-12,132,-11,129,-15,125,-14,122,-18,118,-20],
+[145,-41,148,-41,148,-43,146,-43.5],
+[172.7,-34.5,178,-37.5,177,-39,175,-41.5,172,-40.5,174,-37],[172.7,-40.5,174,-41.5,171,-44,167,-46.5,166.5,-45.5,171,-42],
+[95,5.5,98,4,104,-2,106,-6,102,-4,96,2],[109,2,111,-3,116,-4,119,1,117,7,113,4],[105,-6,114,-7,114,-8.5,106,-7],
+[131,-1,138,-2,146,-6,150,-10,141,-9,137,-5,132,-3],[120,18,122,18,124,12,126,7,122,7,120,14],
+[130,31,131,34,135,34,140,35,141,38,142,41,140,41,139,38,136,36,132,35,130,33],[140,42,143,42,145,43.5,142,45.5,140,43],[142,46,144,49,143,54,142,53],
+[-5,50,1,51,2,52.5,0,53.5,-2,56,-2,57.5,-3,58.6,-5,58.6,-6,57,-5,55,-3,54,-4.5,53,-5,51.5,-4,51.4,-5.5,50],[-6,52,-6,54,-8,55,-10,54,-10,52],
+[-24,65.5,-22,66.4,-16,66.5,-14,65,-18,63.5,-22,64],[11,78,17,80,27,80,22,77,15,77],[52,71,56,75,68,77,57,72]];
+const ICE=[[-73,78,-60,82,-30,83,-20,80,-20,75,-22,70,-32,68,-40,65,-43,60,-50,62,-54,67,-56,72,-66,76],
+[-180,-78,-160,-78,-150,-76,-130,-74,-110,-74,-90,-72,-75,-72,-62,-64,-58,-63.5,-60,-70,-60,-75,-45,-78,-30,-77,-20,-73,-10,-71,0,-70,20,-70,40,-69,60,-67.5,80,-67,100,-66,120,-66.5,140,-66.5,160,-70,170,-72,180,-78,180,-90,-180,-90]];
+const WATER=[[28,41.5,29,45,33,46,37,47,41,42,36,41.5],[47,45,53,47,54,41,53,37,49,38]];
+const prep=L=>L.map(a=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<a.length;i+=2){x0=Math.min(x0,a[i]);x1=Math.max(x1,a[i]);y0=Math.min(y0,a[i+1]);y1=Math.max(y1,a[i+1])}return {a,x0,x1,y0,y1}});
+const LP=prep(LAND),IP=prep(ICE),WP=prep(WATER);
+function hit(o,x,y){if(x<o.x0||x>o.x1||y<o.y0||y>o.y1)return false;const P=o.a;let c=false;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2){const xi=P[i],yi=P[i+1],xj=P[j],yj=P[j+1];if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function kind(lo,la){for(const o of IP)if(hit(o,lo,la))return 2;for(const o of WP)if(hit(o,lo,la))return 0;for(const o of LP)if(hit(o,lo,la))return 1;return 0}
+function landCol(la,lo){
+  if((la>15&&la<32&&lo>-17&&lo<33)||(la>13&&la<31&&lo>35&&lo<58)||(la<-19&&la>-31&&lo>118&&lo<142)||(la>38&&la<47&&lo>88&&lo<112))return [208,178,106];
+  if(la>63)return [128,152,106];if(la>50)return [64,130,74];if(Math.abs(la)<12)return [46,140,64];return [94,166,80];
+}
+
+/* ---------- jordmodell ---------- */
+const NM=72,NL=36,V=[],F=[];
+for(let i=0;i<=NL;i++)for(let j=0;j<=NM;j++)V.push(sph((-90+i*180/NL)*D,(-180+j*360/NM)*D));
+for(let i=0;i<NL;i++)for(let j=0;j<NM;j++){
+  const la0=-90+i*5,lo0=-180+j*5,lac=la0+2.5,loc=lo0+2.5;let nl=0,ni=0;
+  for(let a=0;a<3;a++)for(let b=0;b<3;b++){const k=kind(lo0+0.8+b*1.7,la0+0.8+a*1.7);if(k===1)nl++;if(k===2)ni++}
+  let c;
+  if(ni>=4)c=[236,242,246];else if(nl+ni>=4)c=landCol(lac,loc);else if(lac>79)c=[196,222,238];else c=[38,96,172];
+  const h=(((i*73856093)^(j*19349663))>>>0)%1000/1000-0.5;c=c.map(v=>clamp(v+h*16,0,255));
+  const r=i*(NM+1)+j;F.push({v:[r,r+1,r+NM+2,r+NM+1],c,n:sph(lac*D,loc*D),i,j});
+}
+/* snittfarge per breddegrad – slik jorda ser ut når den snurrer fort */
+for(let i=0;i<NL;i++){const m=[0,0,0];for(let j=0;j<NM;j++){const c=F[i*NM+j].c;m[0]+=c[0]/NM;m[1]+=c[1]/NM;m[2]+=c[2]/NM}for(let j=0;j<NM;j++)F[i*NM+j].b=m}
+/* ---------- sola (ikosaeder, delt én gang) ---------- */
+const SV=[],SF=[];
+{const t=(1+Math.sqrt(5))/2;const v=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(nrm);
+ const f=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+ for(const[a,b,c]of f){const A=v[a],B=v[b],C=v[c],ab=nrm(add(A,B)),bc=nrm(add(B,C)),ca=nrm(add(C,A));SF.push([A,ab,ca],[B,bc,ab],[C,ca,bc],[ab,bc,ca])}}
+const STARS=[];{let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<420;i++){const z=r()*2-1,a=r()*6.283,q=Math.sqrt(1-z*z);STARS.push([q*Math.cos(a),z,q*Math.sin(a),0.4+r()*0.6,r()<0.15?2:1.2])}}
+
+/* ---------- flagg: 20 land ---------- */
+const FLAGS=[
+ {c:'NO',n:'Norge',la:61.8,lo:7.5,left:1,k:'Europa'},
+ {c:'SE',n:'Sverige',la:60.5,lo:16,k:'Europa'},
+ {c:'DK',n:'Danmark',la:56,lo:9.3,left:1,k:'Europa'},
+ {c:'FI',n:'Finland',la:63,lo:26,k:'Europa'},
+ {c:'GB',n:'Storbritannia',la:53,lo:-1.8,k:'Europa'},
+ {c:'DE',n:'Tyskland',la:51,lo:10.5,k:'Europa'},
+ {c:'FR',n:'Frankrike',la:46.6,lo:2.4,k:'Europa'},
+ {c:'US',n:'USA',la:39,lo:-98,k:'Nord-Amerika'},
+ {c:'CA',n:'Canada',la:57,lo:-102,k:'Nord-Amerika'},
+ {c:'MX',n:'Mexico',la:23.5,lo:-102,k:'Nord-Amerika'},
+ {c:'BR',n:'Brasil',la:-10,lo:-52,k:'Sør-Amerika'},
+ {c:'AR',n:'Argentina',la:-35,lo:-65,k:'Sør-Amerika'},
+ {c:'EG',n:'Egypt',la:26.5,lo:30,k:'Afrika'},
+ {c:'NG',n:'Nigeria',la:9.5,lo:8,k:'Afrika'},
+ {c:'KE',n:'Kenya',la:0.5,lo:38,k:'Afrika'},
+ {c:'ZA',n:'Sør-Afrika',la:-29,lo:24.5,k:'Afrika'},
+ {c:'JP',n:'Japan',la:36.5,lo:138.5,k:'Asia'},
+ {c:'CN',n:'Kina',la:34,lo:104,k:'Asia'},
+ {c:'IN',n:'India',la:22,lo:79,k:'Asia'},
+ {c:'AU',n:'Australia',la:-25,lo:134,k:'Oseania'}];
+const LEAF=[[0,-1],[.12,-.75],[.3,-.82],[.25,-.4],[.55,-.6],[.5,-.45],[.85,-.5],[.72,-.25],[.85,-.15],[.45,.15],[.5,.35],[.06,.3],[.06,.7],[-.06,.7],[-.06,.3],[-.5,.35],[-.45,.15],[-.85,-.15],[-.72,-.25],[-.85,-.5],[-.5,-.45],[-.55,-.6],[-.25,-.4],[-.3,-.82],[-.12,-.75]];
+/* tegner et flagg (forenklet) i rektangelet x,y,w,h */
+function drawFlag(c,code,x,y,w,h){
+  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+  const X=f=>x+f*w,Y=f=>y+f*h;
+  const R=(col,a,b,cw,ch)=>{c.fillStyle=col;c.fillRect(X(a),Y(b),cw*w+0.5,ch*h+0.5)};
+  const H3=(p,q,r)=>{R(p,0,0,1,1/3);R(q,0,1/3,1,1/3);R(r,0,2/3,1,1/3)};
+  const V3=(p,q,r)=>{R(p,0,0,1/3,1);R(q,1/3,0,1/3,1);R(r,2/3,0,1/3,1)};
+  const nord=(bg,c1,c2,cx,t1,t2)=>{R(bg,0,0,1,1);const k=(col,t)=>{c.fillStyle=col;c.fillRect(x,y+h/2-t*h/2,w,t*h);c.fillRect(X(cx)-t*h/2,y,t*h,h)};k(c1,t1);if(c2)k(c2,t2)};
+  const star=(cx,cy,r,col,k,ri)=>{k=k||5;ri=ri||0.4;c.beginPath();for(let i=0;i<2*k;i++){const a=-Math.PI/2+i*Math.PI/k,rr=i%2?r*ri:r;c.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}c.closePath();c.fillStyle=col;c.fill()};
+  const circ=(cx,cy,r,col)=>{c.beginPath();c.arc(cx,cy,r,0,7);c.fillStyle=col;c.fill()};
+  const ell=(cx,cy,rx,ry,col)=>{c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,7);c.fillStyle=col;c.fill()};
+  const tri=(pts,col)=>{c.beginPath();pts.forEach(p=>c.lineTo(X(p[0]),Y(p[1])));c.closePath();c.fillStyle=col;c.fill()};
+  const uj=(x0,y0,ww,hh)=>{c.save();c.beginPath();c.rect(x0,y0,ww,hh);c.clip();c.fillStyle='#012169';c.fillRect(x0,y0,ww,hh);
+    const dg=(lw,col)=>{c.strokeStyle=col;c.lineWidth=lw;c.lineCap='butt';c.beginPath();c.moveTo(x0-ww*.1,y0-hh*.1);c.lineTo(x0+ww*1.1,y0+hh*1.1);c.moveTo(x0+ww*1.1,y0-hh*.1);c.lineTo(x0-ww*.1,y0+hh*1.1);c.stroke()};
+    dg(hh*0.2,'#fff');dg(hh*0.067,'#c8102e');
+    c.fillStyle='#fff';c.fillRect(x0+ww/2-hh/6,y0,hh/3,hh);c.fillRect(x0,y0+hh/2-hh/6,ww,hh/3);
+    c.fillStyle='#c8102e';c.fillRect(x0+ww/2-hh/10,y0,hh/5,hh);c.fillRect(x0,y0+hh/2-hh/10,ww,hh/5);c.restore()};
+  switch(code){
+    case 'NO':nord('#ba0c2f','#fff','#00205b',0.364,0.25,0.125);break;
+    case 'SE':nord('#006aa7','#fecc00',null,0.375,0.2);break;
+    case 'DK':nord('#c8102e','#fff',null,0.378,0.143);break;
+    case 'FI':nord('#fff','#002f6c',null,0.361,0.273);break;
+    case 'GB':uj(x,y,w,h);break;
+    case 'DE':H3('#000','#dd0000','#ffce00');break;
+    case 'FR':V3('#0055a4','#fff','#ef4135');break;
+    case 'US':for(let i=0;i<13;i++)R(i%2?'#fff':'#b22234',0,i/13,1,1/13);R('#3c3b6e',0,0,0.4,7/13);
+      if(w>=30)for(let r=0;r<5;r++)for(let q=0;q<6;q++){const px=X(0.033+q*0.0667),py=Y(0.054+r*0.107);if(w>=80)star(px,py,h*0.03,'#fff');else circ(px,py,h*0.018,'#fff')}
+      break;
+    case 'CA':R('#d52b1e',0,0,1,1);R('#fff',0.25,0,0.5,1);{const s=h*0.38,cx=X(.5),cy=Y(.5)+0.15*s;c.beginPath();LEAF.forEach(([a,b])=>c.lineTo(cx+a*s,cy+b*s));c.closePath();c.fillStyle='#d52b1e';c.fill()}break;
+    case 'MX':V3('#006847','#fff','#ce1126');c.strokeStyle='#3a7d2c';c.lineWidth=Math.max(.6,h*0.04);c.beginPath();c.arc(X(.5),Y(.5),h*0.15,-0.2*Math.PI,1.2*Math.PI);c.stroke();ell(X(.5),Y(.49),h*0.1,h*0.12,'#8c5a2b');break;
+    case 'BR':R('#009c3b',0,0,1,1);tri([[0.085,.5],[.5,.12],[.915,.5],[.5,.88]],'#ffdf00');
+      {const cx=X(.5),cy=Y(.5),r=h*0.25;circ(cx,cy,r,'#002776');c.save();c.beginPath();c.arc(cx,cy,r,0,7);c.clip();c.strokeStyle='#fff';c.lineWidth=r*0.2;c.beginPath();c.arc(cx+r*0.6,cy+r*2.4,r*2.4,0,7);c.stroke();c.restore()}break;
+    case 'AR':H3('#74acdf','#fff','#74acdf');circ(X(.5),Y(.5),h*0.09,'#f6b40e');break;
+    case 'EG':H3('#ce1126','#fff','#000');c.fillStyle='#c09300';c.beginPath();c.moveTo(X(.5)-h*.13,Y(.42));c.lineTo(X(.5)+h*.13,Y(.42));c.lineTo(X(.5),Y(.6));c.closePath();c.fill();ell(X(.5),Y(.5),h*0.05,h*0.11,'#c09300');break;
+    case 'NG':V3('#008751','#fff','#008751');break;
+    case 'KE':R('#000',0,0,1,0.3);R('#fff',0,0.3,1,0.07);R('#bb0000',0,0.35,1,0.3);R('#fff',0,0.63,1,0.07);R('#006600',0,0.7,1,0.3);
+      ell(X(.5),Y(.5),h*0.14,h*0.36,'#000');ell(X(.5),Y(.5),h*0.07,h*0.31,'#bb0000');ell(X(.5),Y(.5),h*0.025,h*0.08,'#fff');break;
+    case 'ZA':R('#e03c31',0,0,1,.5);R('#001489',0,.5,1,.5);
+      {const jx=X(0.4),jy=Y(.5);const yp=(lw,col)=>{c.strokeStyle=col;c.lineWidth=lw;c.lineJoin='round';c.lineCap='round';c.beginPath();c.moveTo(X(-0.15),Y(-0.1875));c.lineTo(jx,jy);c.lineTo(X(1.1),jy);c.moveTo(X(-0.15),Y(1.1875));c.lineTo(jx,jy);c.stroke()};
+       yp(h/3,'#fff');yp(h/5,'#007749');tri([[0,.13],[.296,.5],[0,.87]],'#ffb81c');tri([[0,.22],[.229,.5],[0,.78]],'#000')}break;
+    case 'JP':R('#fff',0,0,1,1);circ(X(.5),Y(.5),h*0.3,'#bc002d');break;
+    case 'CN':R('#ee1c25',0,0,1,1);star(X(1/6),Y(.25),h*0.15,'#ffde00');[[1/3,.1],[.4,.2],[.4,.35],[1/3,.45]].forEach(([a,b])=>star(X(a),Y(b),h*0.05,'#ffde00'));break;
+    case 'IN':H3('#ff9933','#fff','#138808');c.strokeStyle='#000080';c.lineWidth=Math.max(.7,h*0.022);c.beginPath();c.arc(X(.5),Y(.5),h*0.13,0,7);c.stroke();
+      if(w>=60){c.lineWidth=Math.max(.5,h*0.008);c.beginPath();for(let i=0;i<24;i++){const a=i*Math.PI/12;c.moveTo(X(.5),Y(.5));c.lineTo(X(.5)+Math.cos(a)*h*.13,Y(.5)+Math.sin(a)*h*.13)}c.stroke()}
+      circ(X(.5),Y(.5),h*0.025,'#000080');break;
+    case 'AU':R('#012169',0,0,1,1);uj(x,y,w/2,h/2);star(X(.25),Y(.75),h*0.15,'#fff',7,0.45);[[.75,.833],[.6,.42],[.75,.15],[.87,.37]].forEach(([a,b])=>star(X(a),Y(b),h*0.065,'#fff',7,0.45));star(X(.81),Y(.53),h*0.04,'#fff',5,0.45);break;
+  }
+  c.restore();
+}
+
+/* ---------- lagret fremgang (felles for alle som bruker denne nettleseren) ---------- */
+const KEY='jorda-og-sola-flaggjakt-v1';
+const mkOrder=()=>{const a=[...Array(19)].map((_,i)=>i+1);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return [0,...a]};
+let PG={n:0,order:mkOrder(),seen:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(s&&Number.isFinite(s.n)&&Array.isArray(s.order)&&s.order.length===20&&new Set(s.order).size===20&&s.order.every(v=>Number.isInteger(v)&&v>=0&&v<20)&&Array.isArray(s.seen))PG={n:Math.max(0,s.n|0),order:s.order,seen:s.seen}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(PG))}catch(e){}};
+const nFlags=()=>Math.min(20,Math.floor(PG.n/3));
+let T=null,newT=null;   // aktiv oppgave, tidspunkt for nyeste flagg (animasjon)
+
+/* ---------- kamera ---------- */
+let W=1,H=1,dpr=1,eye,fw,rt,up,foc;
+function setCam(t,az,el,d){el=clamp(el,-1.35,1.35);eye=[t[0]+d*Math.cos(el)*Math.cos(az),t[1]+d*Math.sin(el),t[2]+d*Math.cos(el)*Math.sin(az)];fw=nrm(sub(t,eye));rt=nrm(cross(fw,[0,1,0]));up=cross(rt,fw);foc=H/2/Math.tan(22.5*D)}
+function P(w){const d=sub(w,eye),z=dot(d,fw);if(z<0.05)return null;return [W/2+dot(d,rt)/z*foc,H/2-dot(d,up)/z*foc,z]}
+const camZ=w=>dot(sub(w,eye),fw);
+
+/* ---------- geometri for dato/klokke ---------- */
+function geo(){
+  const a=Math.PI+2*Math.PI*(S.day-SOL)/365,pos=[RO*Math.cos(a),0,-RO*Math.sin(a)],sd=nrm([-pos[0],0,-pos[2]]),t=S.tilt?TILT:0;
+  const sL=[sd[0]*Math.cos(t),sd[0]*Math.sin(t),sd[2]];
+  const s=Math.atan2(-sL[2],sL[0])-LOCS[S.loc].lon*D+(S.hour-12)*Math.PI/12;
+  return {pos,sd,t,sL,s};
+}
+function mkRot(s,t){const cs=Math.cos(s),ss=Math.sin(s),ct=Math.cos(t),st=Math.sin(t);return v=>{const x1=v[0]*cs+v[2]*ss,y1=v[1],z1=-v[0]*ss+v[2]*cs;return [x1*ct+y1*st,-x1*st+y1*ct,z1]}}
+function sinE(g,h,lat){const b=Math.atan2(-g.sL[2],g.sL[0])+(h-12)*Math.PI/12,cl=Math.cos(lat*D);return cl*Math.cos(b)*g.sL[0]+Math.sin(lat*D)*g.sL[1]-cl*Math.sin(b)*g.sL[2]}
+function dayHours(g,lat){let n=0;for(let i=0;i<144;i++)if(sinE(g,i/6,lat)>-0.0145)n++;return n/6}
+function shade(c,d,minF){const lit=clamp((d+0.06)/0.16,0,1),l2=lit*lit*(3-2*lit),f=Math.max(minF||0,0.12+0.88*(0.6*l2+0.4*Math.max(0,d))),n=(1-l2)*14;return `rgb(${c[0]*f+n*0.3|0},${c[1]*f+n*0.45|0},${c[2]*f+n|0})`}
+
+/* ---------- tegneprimitiver ---------- */
+let prims=[];
+function poly(pts,col,z,a){prims.push({z,f(){ctx.globalAlpha=a==null?1:a;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=.8;ctx.stroke()}})}
+function seg(A,B,col,wW,minPx,a){const p=P(A),q=P(B);if(!p||!q)return;const z=(p[2]+q[2])/2,w=Math.max(minPx,wW*foc/z);prims.push({z,f(){ctx.globalAlpha=a==null?1:a;ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke()}})}
+function arrow(tip,back,col,px,a){const p=P(tip),q=P(back);if(!p||!q)return;let dx=p[0]-q[0],dy=p[1]-q[1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;prims.push({z:p[2]-0.01,f(){ctx.globalAlpha=a==null?1:a;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(p[0]+dx*px,p[1]+dy*px);ctx.lineTo(p[0]-dy*px*0.7,p[1]+dx*px*0.7);ctx.lineTo(p[0]+dy*px*0.7,p[1]-dx*px*0.7);ctx.closePath();ctx.fill()}})}
+function label(w,txt,size,col,dy,a){const p=P(w);if(!p)return;prims.push({z:p[2]-0.5,f(){ctx.globalAlpha=a==null?1:a;ctx.font=`700 ${size}px "Atkinson Hyperlegible",system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='rgba(5,9,30,.9)';ctx.strokeText(txt,p[0],p[1]+(dy||0));ctx.fillStyle=col;ctx.fillText(txt,p[0],p[1]+(dy||0))}})}
+
+/* ---------- hovedtegning ---------- */
+const sm=x=>x*x*(3-2*x),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function render(){
+  const g=geo(),rot=mkRot(g.s,g.t),tl=mkRot(0,g.t),k=sm(K),L=LOCS[S.loc];
+  const sc=2.3+(1-2.3)*k,sunAng=Math.atan2(g.sd[2],g.sd[0]);
+  const a0=Math.PI/2+U[0].az,a1=sunAng+Math.PI/2+U[1].az,e0=0.5+U[0].el,e1=0.34+U[1].el,d0=26*Math.max(1,1.5/(W/H))*U[0].z,d1=5.6*Math.max(1,1.2/(W/H))*U[1].z;
+  setCam(add(mul(g.pos,k),[0,-1.3*(1-k),0]),a0+wrap(a1-a0)*k,e0+(e1-e0)*k,Math.exp(Math.log(d0)+(Math.log(d1)-Math.log(d0))*k));
+  const W2=(m)=>add(g.pos,mul(m,sc));            // modell -> verden (uten rotasjon)
+  ctx.globalAlpha=1;ctx.fillStyle='#050918';ctx.fillRect(0,0,W,H);
+  for(const s of STARS){const p=P(add(eye,mul(s,500)));if(p){ctx.globalAlpha=s[3];ctx.fillStyle='#dfe6ff';ctx.fillRect(p[0],p[1],s[4],s[4])}}
+  const ps=P([0,0,0]);
+  if(ps){const r=SUNR*foc/ps[2],gr=ctx.createRadialGradient(ps[0],ps[1],r*0.7,ps[0],ps[1],r*3.4);gr.addColorStop(0,'rgba(255,190,70,.5)');gr.addColorStop(1,'rgba(255,150,40,0)');ctx.globalAlpha=1;ctx.fillStyle=gr;ctx.beginPath();ctx.arc(ps[0],ps[1],r*3.4,0,7);ctx.fill()}
+  prims=[];
+  // sola
+  for(const tri of SF){const n=nrm(add(add(tri[0],tri[1]),tri[2])),c=mul(n,SUNR),tc=nrm(sub(eye,c)),b=dot(n,tc);if(b<=0)continue;const pts=tri.map(v=>P(mul(v,SUNR)));if(pts.some(p=>!p))continue;
+    const q=0.35+0.65*b;poly(pts,`rgb(255,${150+95*q|0},${30+120*q*q|0})`,camZ(c))}
+  // jorda
+  const PV=V.map(v=>P(W2(rot(v))));
+  const gs=Math.floor(GO)%NM;
+  for(const f of F){const n=rot(f.n),c=W2(n);if(dot(n,sub(eye,c))<=0)continue;const pts=[PV[f.v[0]],PV[f.v[1]],PV[f.v[2]],PV[f.v[3]]];if(pts.some(p=>!p))continue;
+    let col=f.c;if(B>0.001){const gh=F[f.i*NM+(f.j-gs+NM)%NM].c;col=[0,1,2].map(q=>(1-B)*f.c[q]+B*(0.82*f.b[q]+0.18*gh[q]))}
+    poly(pts,shade(col,dot(n,g.sd)),camZ(c))}
+  // bane og måneder
+  const ao=1-k,showM=!(S.game&&T&&T.hideM);
+  if(ao>0.02){for(let i=0;i<128;i++){const a=i/128*6.2832,b=(i+1)/128*6.2832;seg([RO*Math.cos(a),0,-RO*Math.sin(a)],[RO*Math.cos(b),0,-RO*Math.sin(b)],'rgba(160,178,255,.45)',0,1.5,ao)}
+    let cum=0;for(let m=0;m<12;m++){const a=Math.PI+2*Math.PI*(cum-SOL)/365,am=Math.PI+2*Math.PI*(cum+14-SOL)/365;
+      seg([(RO-0.35)*Math.cos(a),0,-(RO-0.35)*Math.sin(a)],[(RO+0.35)*Math.cos(a),0,-(RO+0.35)*Math.sin(a)],'rgba(160,178,255,.7)',0,1.5,ao);
+      if(showM)label([(RO+2.4)*Math.cos(am),0,-(RO+2.4)*Math.sin(am)],MON[m].slice(0,3),14,'#c9d2f5',0,ao);cum+=MD[m]}
+    label([0,-SUNR-1.1,0],'Sola',17,'#ffd76a',0,ao);label(W2([0,-1.95,0]),'Jorda',16,'#f4f1e8',0,ao)}
+  // akse, loddlinje og vinkel
+  const LA=1.55;
+  for(let i=0;i<16;i++){const y0=-LA+i*2*LA/16,y1=y0+2*LA/16;seg(W2(tl([0,y0,0])),W2(tl([0,y1,0])),y0>=0.95?'#ff7b6b':'#eef2ff',0.035,2)}
+  arrow(W2(tl([0,LA+0.05,0])),W2(tl([0,LA-0.3,0])),'#ff5a4a',Math.max(7,0.16*foc/Math.max(0.1,camZ(W2([0,LA,0])))));
+  label(W2(tl([0,LA+0.42,0])),'Nordpolen',k>0.5?16:13,'#ffb3a8',0);
+  label(W2(tl([0,-LA-0.3,0])),'Sørpolen',k>0.5?15:12,'#cfd6f5',0);
+  if(g.t>0){for(let i=0;i<20;i+=2){const y0=-1.5+i*0.15;seg(W2([0,y0,0]),W2([0,y0+0.15,0]),'rgba(255,255,255,.55)',0,1.5)}
+    for(let i=0;i<10;i++){const a=g.t*i/10,b=g.t*(i+1)/10;seg(W2([Math.sin(a)*1.28,Math.cos(a)*1.28,0]),W2([Math.sin(b)*1.28,Math.cos(b)*1.28,0]),'#ffc23a',0,2.2)}
+    label(W2([-0.42,1.4,0]),'23,4°',k>0.5?15:12,'#ffd76a',0)}
+  // ekvator
+  for(let i=0;i<72;i++){const a=i/72*6.2832,b=(i+1)/72*6.2832;seg(W2(tl([Math.cos(a)*1.008,0,-Math.sin(a)*1.008])),W2(tl([Math.cos(b)*1.008,0,-Math.sin(b)*1.008])),'rgba(255,255,255,.3)',0,1.1)}
+  // figurens vei gjennom døgnet (nærbilde)
+  if(k>0.02){const cl=Math.cos(L.lat*D)*1.016,sl=Math.sin(L.lat*D)*1.016;for(let i=0;i<72;i++){const a=i/72*6.2832,b=(i+1)/72*6.2832,m=nrm(tl([Math.cos(a+0.04)*cl,sl,-Math.sin(a+0.04)*cl]));const lit=dot(m,g.sd)>0;
+      seg(W2(tl([Math.cos(a)*cl,sl,-Math.sin(a)*cl])),W2(tl([Math.cos(b)*cl,sl,-Math.sin(b)*cl])),lit?'#ffb347':'rgba(255,140,70,.45)',0.022,2,k)}}
+  // figur
+  const f0=prims.length;
+  if(B<0.98){const p=sph(L.lat*D,L.lon*D),E=nrm([p[2],0,-p[0]]),N=cross(p,E),FS=0.3;
+   const M=(e,n,u)=>add(add(add(p,mul(E,e*FS)),mul(N,n*FS)),mul(p,u*FS));
+   const box=(e,n,u,we,wn,wu,col)=>{const fc=[[E,e+we/2,0],[mul(E,-1),e-we/2,0],[N,n+wn/2,1],[mul(N,-1),n-wn/2,1],[p,u+wu/2,2],[mul(p,-1),u-wu/2,2]];
+     for(const[nn,off,ax]of fc){const ce=[e,n,u];ce[ax]=off;const h=[we/2,wn/2,wu/2],o=[0,1,2].filter(x=>x!==ax),q=[];
+       for(const[s1,s2]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const cc=ce.slice();cc[o[0]]+=s1*h[o[0]];cc[o[1]]+=s2*h[o[1]];q.push(cc)}
+       const wn_=rot(nn),wc=W2(rot(M(ce[0],ce[1],ce[2])));if(dot(wn_,sub(eye,wc))<=0)continue;const pts=q.map(c=>P(W2(rot(M(c[0],c[1],c[2])))));if(pts.some(x=>!x))continue;
+       poly(pts,shade(col,dot(wn_,g.sd),0.45),camZ(wc),1-B)}};
+   box(-0.08,0,0.2,0.12,0.12,0.4,[44,56,120]);box(0.08,0,0.2,0.12,0.12,0.4,[44,56,120]);
+   box(0,0,0.58,0.34,0.18,0.38,[255,98,64]);box(-0.22,0,0.6,0.09,0.1,0.34,[255,98,64]);box(0.22,0,0.6,0.09,0.1,0.34,[255,98,64]);
+   box(0,0,0.9,0.24,0.24,0.24,[246,204,164])}
+  // flagg og figur skal ligge foran jordoverflaten; figuren tegnes over flaggene
+  const zE=camZ(g.pos),zF=zE-sc-0.02;
+  {const fp=rot(sph(L.lat*D,L.lon*D));if(prims.length>f0&&dot(fp,sub(eye,W2(fp)))>0){let mx=-1e9;for(let i=f0;i<prims.length;i++)mx=Math.max(mx,prims[i].z);const sh=mx-(zF-0.3);if(sh>0)for(let i=f0;i<prims.length;i++)prims[i].z-=sh}}
+  const nf=nFlags();
+  if(nf&&B<0.98){const Rpx=sc*foc/Math.max(0.1,zE),fw0=clamp(Rpx*0.12,9,22),now=performance.now();
+    for(let i=0;i<nf;i++){const fl=FLAGS[PG.order[i]],n=rot(sph(fl.la*D,fl.lo*D)),bw=W2(n),vis=dot(n,nrm(sub(eye,bw)));if(vis<=0)continue;const pb=P(bw);if(!pb)continue;
+      let s=1,age=99;if(i===nf-1&&newT!=null){age=(now-newT)/1000;if(age<0)continue;if(!reduce&&age<0.7){const t=age/0.7-1;s=Math.max(0.05,1+2.7*t*t*t+1.7*t*t)}}
+      const lt=sm(clamp((dot(n,g.sd)+0.12)/0.3,0,1)),a=(1-B)*clamp(vis*5,0,1),w=fw0*s,h=w*2/3,pl=fw0*1.17*s;
+      prims.push({z:zF-0.1-0.001*i,f(){
+        const x=pb[0],y=pb[1],top=y-pl,fx=fl.left?x-w:x;ctx.globalAlpha=a;ctx.lineCap='butt';
+        ctx.strokeStyle='rgba(5,9,30,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,top);ctx.stroke();
+        ctx.strokeStyle=lt>0.5?'#eef1f8':'#a3abc8';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,top);ctx.stroke();
+        drawFlag(ctx,fl.c,fx,top,w,h);
+        ctx.strokeStyle='rgba(5,9,30,.75)';ctx.lineWidth=1;ctx.strokeRect(fx,top,w,h);
+        const dim=0.55*(1-lt);if(dim>0.01){ctx.fillStyle=`rgba(4,8,28,${dim})`;ctx.fillRect(fx,top,w,h)}
+        if(!reduce&&age<6){const ph=(age%1.5)/1.5;ctx.globalAlpha=a*(1-ph);ctx.strokeStyle='#ffd24a';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,4+ph*fw0*1.3,0,7);ctx.stroke()}
+      }})}}
+  // Australia-markør i Australia-oppgavene
+  if(S.game&&T&&T.aus){const n=rot(sph(-25*D,134*D)),c=W2(n),vis=dot(n,nrm(sub(eye,c))),p=vis>0.05?P(c):null;
+    if(p)prims.push({z:zF-0.2,f(){ctx.globalAlpha=clamp(vis*4,0,1);ctx.fillStyle='#ffd24a';ctx.beginPath();ctx.arc(p[0],p[1],3.5,0,7);ctx.fill();
+      ctx.font='700 15px "Atkinson Hyperlegible",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='rgba(5,9,30,.9)';ctx.strokeText('Australia',p[0],p[1]+15);ctx.fillStyle='#ffe28a';ctx.fillText('Australia',p[0],p[1]+15)}})}
+  // sollys-piler (nærbilde)
+  if(k>0.02){for(const yo of [-0.85,-0.3,0.3,0.85]){const ex=Math.sqrt(Math.max(0,1-yo*yo))+0.22,A=add(add(g.pos,mul(g.sd,4.4)),[0,yo,0]),B=add(add(g.pos,mul(g.sd,ex)),[0,yo,0]);
+      seg(A,B,'#ffd24a',0.03,2,k);arrow(B,add(B,mul(g.sd,0.3)),'#ffd24a',11,k)}
+    label(add(add(g.pos,mul(g.sd,3.3)),[0,1.3,0]),'Lys fra sola',16,'#ffd76a',0,k)}
+  prims.sort((a,b)=>b.z-a.z);for(const p of prims)p.f();ctx.globalAlpha=1;
+  return g;
+}
+
+/* ---------- himmelen figuren ser ---------- */
+function drawSky(g,L){
+  const w=320,h=120,hy=84;sx.setTransform(2,0,0,2,0,0);
+  const se=clamp(sinE(g,S.hour,L.lat),-1,1),e=Math.asin(se)/D;
+  const b=Math.atan2(-g.sL[2],g.sL[0])+(S.hour-12)*Math.PI/12,cl=Math.cos(L.lat*D);
+  const n=[cl*Math.cos(b),Math.sin(L.lat*D),-cl*Math.sin(b)],E=nrm([n[2],0,-n[0]]),N=cross(n,E);
+  const az=Math.atan2(-dot(g.sL,E),-dot(g.sL,N)),x=w/2+az/Math.PI*(w/2),y=hy-e/90*(hy-12);
+  const day=clamp((e+6)/10,0,1);
+  const mix=(a,c,t)=>`rgb(${a[0]+(c[0]-a[0])*t|0},${a[1]+(c[1]-a[1])*t|0},${a[2]+(c[2]-a[2])*t|0})`;
+  const gr=sx.createLinearGradient(0,0,0,hy);gr.addColorStop(0,mix([6,10,36],[70,140,225],day));gr.addColorStop(1,e>-6&&e<4?'#f1a35c':mix([24,34,80],[170,212,255],day));
+  sx.fillStyle=gr;sx.fillRect(0,0,w,hy);
+  if(day<0.6){sx.fillStyle=`rgba(230,236,255,${0.9*(1-day/0.6)})`;for(let i=0;i<40;i++)sx.fillRect((i*73)%w,(i*37)%(hy-8),1.5,1.5)}
+  if(e>-3){sx.fillStyle='rgba(255,210,80,.35)';sx.beginPath();sx.arc(x,y,20,0,7);sx.fill();sx.fillStyle='#ffd23a';sx.beginPath();sx.arc(x,y,11,0,7);sx.fill()}
+  const snow=L.lat>50&&(L.lat>65?(S.day<125||S.day>295):(S.day<80||S.day>330));
+  const gd=snow?[[110,122,150],[232,238,246]]:[[22,48,34],[82,158,76]];
+  sx.fillStyle=mix(gd[0],gd[1],day);sx.fillRect(0,hy,w,h-hy);
+  sx.font='700 12px "Atkinson Hyperlegible",sans-serif';sx.textAlign='center';sx.fillStyle=day>0.5?'#132018':'#dfe6ff';
+  [['Øst',w/4],['Sør',w/2],['Vest',3*w/4],['Nord',16],['Nord',w-16]].forEach(([t,xx])=>sx.fillText(t,xx,hy+16));
+  sx.fillStyle='#ff6b4a';sx.fillRect(42,h-24,10,14);sx.fillStyle='#2c3878';sx.fillRect(43,h-10,3,8);sx.fillRect(48,h-10,3,8);sx.fillStyle='#f6cca4';sx.beginPath();sx.arc(47,h-29,5,0,7);sx.fill();
+}
+
+/* ---------- tekst og knapper ---------- */
+function dateStr(d){let m=0;while(d>=MD[m]){d-=MD[m];m++}return {t:`${d+1}. ${MON[m]}`,m}}
+const season=m=>[11,0,1].includes(m)?'vinter':[2,3,4].includes(m)?'vår':[5,6,7].includes(m)?'sommer':'høst';
+const hm=h=>{const hh=Math.floor(h)%24,mm=Math.round((h%1)*60)%60;return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`};
+let last='';
+function ui(g){
+  const ds=dateStr(Math.floor(S.day)),L=LOCS[S.loc];
+  let title,text;
+  if(!S.near){title=ds.t;const kk=dot(mkRot(0,g.t)([0,1,0]),g.sd),lim=0.35*Math.sin(TILT);
+    text=`Årstid i Norge: <b>${season(ds.m)}</b>.<br>`+(!S.tilt?'Aksen står rett opp. Ingen av polene heller mot sola.':kk>lim?'Nordpolen heller <b>mot</b> sola.':kk<-lim?'Nordpolen heller <b>bort fra</b> sola.':'Nordpolen heller <b>verken mot eller bort fra</b> sola.')+(B>0.5?'<br>Jorda snurrer egentlig én runde hvert døgn – <b>365 runder</b> på én tur rundt sola! Derfor ser den utydelig ut.':'')}
+  else{const se=sinE(g,S.hour,L.lat),hrs=dayHours(g,L.lat);
+    title=B>0.5?'Jorda snurrer fort':(se>-0.0145?'Dag ':se>-0.1045?'Skumring ':'Natt ')+L.p;
+    text=(B>0.5?`${ds.t} ${L.p}<br>`:`${ds.t}, kl. ${hm(S.hour)}<br>`)+(hrs>=23.9?'<b>Midnattssol!</b> Sola går ikke ned i dag.':hrs<=0.1?'<b>Mørketid!</b> Sola kommer ikke opp i dag.':`Lyse timer i dag: <b>ca. ${Math.round(hrs)} timer</b>`);
+    if(!S.game){drawSky(g,L);skyC.style.opacity=B>0.5?'.3':'1'}}
+  const key=title+text;if(key!==last){last=key;$('infoTitle').textContent=title;$('infoText').innerHTML=text}
+  $('dayVal').textContent=ds.t;$('hourVal').textContent=`kl. ${hm(S.hour)}`;
+  document.querySelectorAll('[data-day]').forEach(b=>b.setAttribute('aria-pressed',String(Math.floor(S.day)===+b.dataset.day)));
+}
+function setView(n){S.near=n;U[n]={az:0,el:0,z:1};$('vSpace').setAttribute('aria-pressed',String(!n));$('vNear').setAttribute('aria-pressed',String(!!n));$('nearBox').hidden=!n;last=''}
+$('vSpace').onclick=()=>setView(0);$('vNear').onclick=()=>setView(1);
+const pY=$('playYear'),pD=$('playDay');
+const setPY=v=>{S.pY=v;pY.textContent=v?'❚❚ Pause':'▶ Spill av året';pY.setAttribute('aria-pressed',String(!!v))};
+const setPD=v=>{S.pD=v;pD.textContent=v?'❚❚ Pause':'▶ Spill av døgnet';pD.setAttribute('aria-pressed',String(!!v))};
+pY.onclick=()=>setPY(!S.pY);pD.onclick=()=>setPD(!S.pD);
+$('day').oninput=e=>{S.day=+e.target.value;setPY(0)};$('hour').oninput=e=>{S.hour=+e.target.value;setPD(0)};
+document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{S.day=+b.dataset.day;$('day').value=S.day;setPY(0)});
+const setLoc=i=>{S.loc=i;document.querySelectorAll('[data-loc]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.loc===i)))};
+document.querySelectorAll('[data-loc]').forEach(b=>b.onclick=()=>setLoc(+b.dataset.loc));
+$('spinBtn').onclick=e=>{S.spin=!S.spin;e.target.textContent=S.spin?'Snurring: på':'Snurring: av';e.target.setAttribute('aria-pressed',String(S.spin))};
+const setTilt=v=>{S.tilt=v;const b=$('tiltBtn');b.textContent=v?'Aksen: skrå':'Aksen: rett';b.setAttribute('aria-pressed',String(!!v))};
+$('tiltBtn').onclick=()=>setTilt(!S.tilt);
+const dlg=$('tasks');$('openTasks').onclick=()=>{dlg.classList.add('open');$('closeTasks').focus()};$('closeTasks').onclick=()=>dlg.classList.remove('open');
+dlg.onclick=e=>{if(e.target===dlg)dlg.classList.remove('open')};
+
+/* ================= FLAGGJAKT: oppgaver ================= */
+const rr=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rr(a,b+1)),q4=x=>Math.round(x*4)/4%24,coin=()=>Math.random()<.5;
+const sumD=()=>ri(160,200),winD=()=>ri(345,394)%365,eqD=()=>coin()?ri(20,105):ri(250,325);
+/* klokkeslett som gjør at Australia vender mot kameraet (standardvinkel) på en gitt dag */
+function ausHour(day){const d=26*Math.max(1,1.5/(W/H)),eyeD=[0,-1.3+d*Math.sin(.5),d*Math.cos(.5)],d0=S.day,h0=S.hour;let best=12,bv=-9;S.day=day;
+  for(let h=0;h<24;h+=0.25){S.hour=h;const g=geo(),n=mkRot(g.s,g.t)(sph(-25*D,134*D)),v=dot(n,nrm(sub(eyeD,g.pos)))+0.4*dot(n,g.sd);if(v>bv){bv=v;best=h}}
+  S.day=d0;S.hour=h0;return best}
+const OPP={vinter:'sommer',sommer:'vinter','vår':'høst','høst':'vår'};
+/* alt eleven kan "se" i modellen akkurat nå */
+function Mx(){const g=geo(),ds=dateStr(Math.floor(S.day)),kk=dot(mkRot(0,g.t)([0,1,0]),g.sd),lim=0.35*Math.sin(TILT),L=LOCS[S.loc];
+  return {g,ds,sea:season(ds.m),north:kk>lim?1:kk<-lim?-1:0,se:sinE(g,S.hour,L.lat),hrs:dayHours(g,L.lat),h:((S.hour%24)+24)%24,L}}
+const isSumN=m=>m.sea==='sommer'&&m.north===1,isWinN=m=>m.sea==='vinter'&&m.north===-1;
+const DAY=-0.0145,NIGHT=-0.1045;   // samme grenser som infokortet bruker (Dag / Skumring / Natt)
+function seaMiss(m,want){
+  if(m.north===-want)return want===1?'Nå heller nordpolen <b>bort fra</b> sola. Da er det vinter i Norge. Flytt jorda videre rundt sola.':'Nå heller nordpolen <b>mot</b> sola. Da er det sommer i Norge. Flytt jorda videre rundt sola.';
+  if(m.north===0)return 'Nå heller nordpolen verken mot eller bort fra sola. Flytt jorda videre rundt sola.';
+  return 'Du er nær! Flytt jorda litt til.'}
+
+/* lv = nivå (2 låses opp etter 6 riktige, 3 etter 18), view 0 = verdensrommet, 1 = nærbilde, loc = Oslo/Tromsø
+   hideM = skjul månedsnavn på banen, read = «les av modellen»-oppgave med svarknapper */
+const TASKS=[
+ {id:'sommer',lv:1,view:0,loc:0,q:'Flytt jorda rundt sola slik at det blir <b>sommer</b> i Norge.',help:'Se på nordpolen. Om sommeren heller den mot sola.',
+  start(){S.day=winD();S.hour=12},check:m=>isSumN(m)||seaMiss(m,1),ok:()=>'Riktig! Nordpolen heller mot sola. Norge får mye lys – det er sommer.'},
+ {id:'vinter',lv:1,view:0,loc:0,q:'Flytt jorda rundt sola slik at det blir <b>vinter</b> i Norge.',help:'Se på nordpolen. Om vinteren heller den bort fra sola.',
+  start(){S.day=sumD();S.hour=12},check:m=>isWinN(m)||seaMiss(m,-1),ok:()=>'Riktig! Nordpolen heller bort fra sola. Norge får lite lys – det er vinter.'},
+ {id:'natt',lv:1,view:1,loc:0,q:'Snurr jorda slik at det blir <b>natt</b> hos figuren i Oslo.',help:'Det er natt når figuren er på skyggesiden av jorda, bort fra sola.',
+  start(){S.day=eqD();S.hour=q4(rr(10,14))},
+  check:m=>m.se<=NIGHT||(m.se<=DAY?'Nesten! Figuren er like ved grensen mellom lys og skygge – det er skumring. Snurr jorda litt til.':'Figuren er fortsatt i sollyset. Snurr jorda så figuren kommer over på skyggesiden.'),
+  ok:()=>'Riktig! Figuren er på skyggesiden av jorda, bort fra sola. Det er natt.'},
+ {id:'dag',lv:1,view:1,loc:0,q:'Snurr jorda slik at det blir <b>dag</b> hos figuren i Oslo.',help:'Det er dag når figuren er på siden av jorda som vender mot sola.',
+  start(){S.day=eqD();S.hour=q4(rr(22.5,25.5))},check:m=>m.se>DAY||'Figuren er på skyggesiden. Snurr jorda så figuren kommer over i sollyset.',
+  ok:()=>'Riktig! Figuren er på siden som vender mot sola. Det er dag.'},
+ {id:'middag',lv:1,view:1,loc:0,q:'Snurr jorda slik at det blir <b>midt på dagen</b> hos figuren i Oslo.',help:'Midt på dagen vender figuren rett mot sola.',
+  start(){S.day=eqD();S.hour=q4(rr(22.5,25.5))},
+  check:m=>(m.se>DAY&&m.h>=10&&m.h<=14)||(m.se>DAY?'Det er dag, men ikke midt på dagen. Snurr jorda til figuren vender rett mot sola.':'Figuren er på skyggesiden. Snurr jorda så figuren vender mot sola.'),
+  ok:()=>'Riktig! Figuren vender rett mot sola. Da står sola høyest på himmelen.'},
+ {id:'les-arstid',lv:1,read:1,view:0,loc:0,q:'Se på jorda og aksen. Er det <b>sommer</b> eller <b>vinter</b> i Norge nå?',opts:['Sommer','Vinter'],
+  start(){S.day=coin()?ri(160,195):winD();S.hour=12},ans:m=>m.north===1?'Sommer':'Vinter',
+  ok:m=>m.north===1?'Riktig! Nordpolen heller mot sola. Det er sommer i Norge.':'Riktig! Nordpolen heller bort fra sola. Det er vinter i Norge.',
+  no:m=>m.north===1?'Ikke helt. Se på nordpolen: Den heller <b>mot</b> sola. Da er det sommer i Norge.':'Ikke helt. Se på nordpolen: Den heller <b>bort fra</b> sola. Da er det vinter i Norge.'},
+ {id:'les-dogn',lv:1,read:1,view:1,loc:0,q:'Se på figuren i Oslo. Er det <b>dag</b> eller <b>natt</b> der nå?',opts:['Dag','Natt'],
+  start(){S.day=coin()?ri(60,100):ri(245,290);S.hour=coin()?q4(rr(9,15)):q4(rr(21,27))},ans:m=>m.se>DAY?'Dag':'Natt',
+  ok:m=>m.se>DAY?'Riktig! Figuren er på siden som vender mot sola. Det er dag.':'Riktig! Figuren er på skyggesiden, bort fra sola. Det er natt.',
+  no:m=>m.se>DAY?'Ikke helt. Figuren er på siden som vender <b>mot</b> sola – der er det dag.':'Ikke helt. Figuren er på <b>skyggesiden</b> – der er det natt.'},
+ {id:'midnattssol',lv:2,view:1,loc:1,q:'Vis <b>midnattssol</b> i Tromsø: Sola skal skinne på figuren <b>midt på natta</b>.',help:'Du må både flytte jorda rundt sola og snurre den. Se på den oransje ringen: Den viser veien figuren går i løpet av døgnet.',
+  start(){S.day=coin()?ri(300,364):ri(0,40);S.hour=12},
+  check:m=>{const ms=m.hrs>=23.9,nt=m.h>=21||m.h<=3;if(ms&&nt)return true;
+    if(!ms)return 'Figuren kommer i skyggen en gang i løpet av døgnet. Flytt jorda rundt sola til en annen tid på året.';
+    return 'Bra – nå går ikke sola ned i Tromsø! Men det er dagtid. Snurr jorda så figuren er på siden som vender bort fra sola.'},
+  ok:()=>'Riktig! Figuren er på siden bort fra sola, men er likevel i lyset. Nordpolen heller så mye mot sola at Tromsø aldri kommer i skyggen. Det er midnattssol!'},
+ {id:'morketid',lv:2,view:1,loc:1,q:'Vis <b>mørketid</b> i Tromsø: Det skal være mørkt hos figuren <b>midt på dagen</b>.',help:'Du må både flytte jorda rundt sola og snurre den. Se på den oransje ringen: Den viser veien figuren går i løpet av døgnet.',
+  start(){S.day=ri(150,230);S.hour=0},
+  check:m=>{const mt=m.hrs<=0.1,md=m.h>=10&&m.h<=14;if(mt&&md)return true;
+    if(!mt)return 'Figuren kommer i sollyset en stund i løpet av døgnet. Flytt jorda rundt sola til en annen tid på året.';
+    return 'Bra – nå kommer ikke sola opp i Tromsø! Men det er natt. Snurr jorda så figuren vender mot sola.'},
+  ok:()=>'Riktig! Figuren vender mot sola, men er likevel i skyggen. Nordpolen heller så mye bort fra sola at Tromsø ikke får sol. Det er mørketid!'},
+ {id:'sommernatt',lv:2,view:1,loc:0,q:'Gjør det til <b>natt</b> hos figuren i Oslo – <b>om sommeren</b>.',help:'Først flytter du jorda rundt sola til det blir sommer. Så snurrer du jorda.',
+  start(){if(coin()){S.day=sumD();S.hour=12}else{S.day=winD();S.hour=0}},
+  check:m=>{const su=isSumN(m),nt=m.se<=DAY;if(su&&nt)return true;if(!su)return seaMiss(m,1);return 'Det er sommer – men figuren er i sollyset. Snurr jorda så figuren kommer over på skyggesiden.'},
+  ok:()=>'Riktig! Sola har gått ned i Oslo. Om sommeren blir det likevel ikke helt mørkt – nettene er korte og lyse.',
+  talk:'💬 Snakk sammen: Hvilken bevegelse gir oss årstider, og hvilken gir oss dag og natt?'},
+ {id:'vinterdag',lv:2,view:1,loc:0,q:'Gjør det til <b>dag</b> hos figuren i Oslo – <b>om vinteren</b>.',help:'Først flytter du jorda rundt sola til det blir vinter. Så snurrer du jorda.',
+  start(){if(coin()){S.day=winD();S.hour=0}else{S.day=sumD();S.hour=12}},
+  check:m=>{const wi=isWinN(m),dy=m.se>DAY;if(wi&&dy)return true;if(!wi)return seaMiss(m,-1);return 'Det er vinter – men figuren er på skyggesiden. Snurr jorda så figuren vender mot sola.'},
+  ok:()=>'Riktig! Om vinteren er dagene korte i Oslo, men midt på dagen kommer sola opp en stund.'},
+ {id:'australia',lv:3,view:0,loc:0,aus:1,q:'Flytt jorda rundt sola slik at det blir <b>sommer i Australia</b>.',help:'Australia ligger sør for ekvator. Se på sørpolen: Når det er sommer i Australia, heller sørpolen mot sola.',
+  start(){S.hour=ausHour(355);S.day=sumD()},
+  check:m=>isWinN(m)||(m.north===1?'Nå heller nordpolen mot sola – det er sommer i Norge. Men hva med Australia, som ligger sør for ekvator? Se på sørpolen.':m.north===0?'Nå heller verken nordpolen eller sørpolen mot sola. Flytt jorda videre rundt sola.':'Du er nær! Flytt jorda litt til.'),
+  ok:()=>'Riktig! Nå heller sørpolen mot sola, så det er sommer i Australia. Men se på Norge: Her er det <b>vinter</b>!',
+  talk:'💬 Snakk sammen: Hvorfor er årstidene motsatt i Norge og Australia? Hvordan tror dere julaften er i Australia?'},
+ {id:'les-australia',lv:3,read:1,view:0,loc:0,aus:1,q:'Se på jorda. Er det <b>sommer</b> eller <b>vinter</b> i Australia nå?',opts:['Sommer','Vinter'],
+  start(){S.day=coin()?ri(160,195):winD();S.hour=ausHour(S.day)},ans:m=>m.north===-1?'Sommer':'Vinter',
+  ok:m=>m.north===-1?'Riktig! Sørpolen heller mot sola – det er sommer i Australia. I Norge er det vinter!':'Riktig! Sørpolen heller bort fra sola – det er vinter i Australia. I Norge er det sommer!',
+  no:m=>m.north===-1?'Ikke helt. Se på sørpolen: Den heller <b>mot</b> sola. Da er det sommer i Australia – og vinter i Norge.':'Ikke helt. Se på sørpolen: Den heller <b>bort fra</b> sola. Da er det vinter i Australia – og sommer i Norge.',
+  talk:'💬 Snakk sammen: Når det er sommer i Norge, er det vinter i Australia. Hvorfor er det slik?'}
+];
+TASKS.forEach(t=>t.hideM=!!(t.read||t.lv>=2));
+
+const lvlNow=()=>PG.n>=18?3:PG.n>=6?2:1;
+let lastId='',done=0,tries=0;
+function pickTask(){
+  const lv=lvlNow(),pool=TASKS.filter(t=>t.lv<=lv);
+  const unseen=pool.filter(t=>t.lv>1&&!PG.seen.includes(t.id)&&!t.read);
+  const u3=unseen.find(t=>t.lv===3);if(u3)return u3;               // Australia-oppgaven kommer garantert når nivå 3 låses opp
+  if(unseen.length&&Math.random()<0.6)return unseen[0];
+  let tot=0;const ws=pool.map(t=>{let w=t.read?0.6:1;if(t.lv===lv&&lv>1)w*=1.8;if(t.id===lastId)w=0;tot+=w;return w});
+  let r=Math.random()*tot;for(let i=0;i<pool.length;i++){r-=ws[i];if(r<=0&&ws[i]>0)return pool[i]}
+  return pool.find(t=>t.id!==lastId)||pool[0]}
+function fasit(m){
+  let s=`${m.ds.t}, kl. ${hm(S.hour)} – <b>${m.sea}</b> i Norge`;if(T.aus)s+=`, <b>${OPP[m.sea]}</b> i Australia`;
+  if(T.view){s+=`. Sola er ${m.se>DAY?'over':'under'} horisonten ${m.L.p}`+(m.hrs>=23.9?' (midnattssol i dag)':m.hrs<=0.1?' (mørketid i dag)':` (ca. ${Math.round(m.hrs)} lyse timer i dag)`)}
+  return `<span class="fasit">Modellen viser: ${s}.</span>`}
+const fb=(cls,html)=>{const e=$('tkFb');e.className='tk-fb '+cls;e.innerHTML=html};
+function lockAct(){$('tkAct').querySelectorAll('button').forEach(b=>b.disabled=true)}
+function showNext(){const nb=$('tkNext');nb.hidden=false;if(T.talk){const t=$('tkTalk');t.textContent=T.talk;t.hidden=false}}
+function reveal(){app.classList.add('revealed')}
+function startTask(t){
+  T=t;lastId=t.id;done=0;tries=0;
+  const isNew=!PG.seen.includes(t.id);if(isNew){PG.seen.push(t.id);save()}
+  setPY(0);setPD(0);setTilt(1);setLoc(t.loc);
+  t.start();S.day=Math.round(S.day);$('day').value=S.day;$('hour').value=S.hour;
+  setView(t.view);
+  app.classList.remove('revealed');
+  $('tkLvl').textContent=`Nivå ${t.lv}`;$('tkNew').hidden=!(isNew&&t.lv>1);
+  $('tkQ').innerHTML=t.q;fb('','');$('tkTalk').hidden=true;$('tkNext').hidden=true;
+  const a=$('tkAct');a.innerHTML='';
+  if(t.read){t.opts.forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>answer(o);a.appendChild(b)})}
+  else{const b=document.createElement('button');b.className='go';b.textContent='Sjekk svaret';b.onclick=check;a.appendChild(b)}
+  $('day').disabled=$('hour').disabled=!!t.read;
+  updateColl();
+}
+function success(m,msg){
+  done=1;reveal();lockAct();PG.n++;save();
+  fb('ok',msg+fasit(m));showNext();updateColl();
+  if(PG.n%3===0&&PG.n/3<=20){const i=PG.n/3-1;newT=performance.now()+1e9;setTimeout(()=>award(i),900)}
+  else $('tkNext').focus();
+}
+function check(){if(done||!T)return;const m=Mx(),r=T.check(m);tries++;
+  if(r===true)success(m,T.ok(m));
+  else fb('no',r+(tries>=2&&T.help?`<span class="tip">Tips: ${T.help}</span>`:''))}
+function answer(o){if(done||!T)return;const m=Mx();
+  if(o===T.ans(m))success(m,T.ok(m));
+  else{done=1;reveal();lockAct();fb('no',T.no(m)+'<span class="tip">Dette svaret teller ikke, men du får en ny sjanse i neste oppgave.</span>'+fasit(m));showNext();$('tkNext').focus()}}
+$('tkNext').onclick=()=>startTask(pickTask());
+
+/* ---------- flaggsamling og belønning ---------- */
+function updateColl(){
+  const nf=nFlags(),c=$('strip'),x=c.getContext('2d');x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,377,11);
+  for(let i=0;i<20;i++){const px=i*19;if(i<nf){drawFlag(x,FLAGS[PG.order[i]].c,px,0,16,11)}else{x.strokeStyle='#3a4785';x.lineWidth=1;x.strokeRect(px+.5,.5,15,10)}}
+  $('collN').textContent=nf;$('coll').setAttribute('aria-label',`Flagg samlet: ${nf} av 20`);
+  $('tkN').textContent=PG.n;const r=PG.n%3;const dd=$('tkDots');dd.textContent=nf>=20?'alle!':'●'.repeat(r)+'○'.repeat(3-r);dd.style.letterSpacing=nf>=20?'0':'';
+}
+const fdlg=$('flagDlg');
+function award(i){
+  const fl=FLAGS[PG.order[i]],c=$('bigFlag'),x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);drawFlag(x,fl.c,0,0,c.width,c.height);
+  $('fText').innerHTML=`Du har plantet flagget til <b>${fl.n}</b>!<br><span class="cap2">Det står i ${fl.k}. Snu jorda for å finne det.<br>Du har ${i+1} av 20 flagg.${i===19?' Alle flaggene er plantet – godt jobbet!':''}</span>`;
+  fdlg.classList.add('open');$('fClose').focus()}
+function closeFlag(){if(!fdlg.classList.contains('open'))return;fdlg.classList.remove('open');newT=performance.now();const nb=$('tkNext');if(!nb.hidden)nb.focus()}
+$('fClose').onclick=closeFlag;fdlg.onclick=e=>{if(e.target===fdlg)closeFlag()};
+addEventListener('keydown',e=>{if(e.key==='Escape'){dlg.classList.remove('open');closeFlag()}});
+let rsT=0;
+$('tkReset').onclick=e=>{const b=e.currentTarget;
+  if(!rsT){b.textContent='Sikker? Trykk igjen';rsT=setTimeout(()=>{rsT=0;b.textContent='Start på nytt'},3000);return}
+  clearTimeout(rsT);rsT=0;b.textContent='Start på nytt';PG={n:0,order:mkOrder(),seen:[]};save();newT=null;startTask(pickTask())};
+function setGame(on){
+  S.game=on?1:0;app.classList.toggle('game',!!on);$('gameBtn').setAttribute('aria-pressed',String(!!on));
+  $('lDay').textContent=on?'Flytt jorda rundt sola':'Tid på året';$('lHour').textContent=on?'Snurr jorda':'Klokkeslett';
+  if(on){startTask(pickTask())}
+  else{T=null;app.classList.remove('revealed');$('day').disabled=$('hour').disabled=false;last=''}
+}
+$('gameBtn').onclick=()=>setGame(!S.game);
+updateColl();
+
+/* ---------- dra, zoom ---------- */
+const ptr=new Map();let pinch=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId),u=U[S.near];
+  if(ptr.size===1){u.az+=(e.clientX-o[0])*0.006;u.el=clamp(u.el+(e.clientY-o[1])*0.005,-1.4,1.1)}
+  ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)u.z=clamp(u.z*pinch/d,.45,2.2);pinch=d}});
+const endP=e=>{ptr.delete(e.pointerId);pinch=0;if(!ptr.size)cv.style.cursor='grab'};
+cv.addEventListener('pointerup',endP);cv.addEventListener('pointercancel',endP);
+cv.addEventListener('wheel',e=>{e.preventDefault();const u=U[S.near];u.z=clamp(u.z*Math.exp(e.deltaY*0.0012),.45,2.2)},{passive:false});
+cv.addEventListener('dblclick',()=>{U[S.near]={az:0,el:0,z:1}});
+
+/* ---------- størrelse og løkke ---------- */
+const ro=new ResizeObserver(()=>{dpr=Math.min(2,devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)});
+ro.observe(stage);
+let prev=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-prev)/1000);prev=now;
+  if(S.pY){S.day=(S.day+dt*15)%365;$('day').value=Math.floor(S.day)}
+  const bt=S.pY&&S.spin&&!S.pD?1:0;B=reduce?bt:clamp(B+(bt?1:-1)*dt/0.45,0,1);if(B>0)GO=(GO+dt*NM*2.3)%NM;
+  if(S.pD){S.hour=(S.hour+dt*2.4)%24;$('hour').value=S.hour}
+  K=reduce?S.near:clamp(K+(S.near?1:-1)*dt/0.9,0,1);
+  if(W>2&&H>2){const g=render();ui(g)}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+window.__S=S;window.__G={PG,TASKS,drawFlag,FLAGS,startTask,Mx,check,get T(){return T},setN:n=>{PG.n=n;save();updateColl()}};
+}
+</script>
+</body>
+</html>
