@@ -1,0 +1,255 @@
+/* Felles utseende for alle kapitler. Endres her, gjelder overalt. */
+
+/* ========== Farger og grunnstil ========== */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1116);--bg2:light-dark(#f3f5f8,#161a22);--card:light-dark(#ffffff,#171b24);--kode:light-dark(#ffffff,#0c0f14);--ink:light-dark(#141821,#e8ebf1);--mute:light-dark(#5b6475,#9aa3b5);--line:light-dark(#dde2ea,#2a303c);
+--str:light-dark(#0f8a4f,#3ecf86);--str-bg:light-dark(#e3f5ec,#123022);--int:light-dark(#1f5fe0,#78a6ff);--int-bg:light-dark(#e7eeff,#172443);--float:light-dark(#c96400,#ffa645);--float-bg:light-dark(#fff0dc,#3a2610);--err:light-dark(#d12c2c,#ff6b6b);--err-bg:light-dark(#fde8e8,#3d1717);
+--c-forkl:light-dark(#e9ecf1,#1d222c);--c-forkl-l:light-dark(#d3d9e2,#2f3644);--c-eks:light-dark(#fff1df,#2a2014);--c-eks-l:light-dark(#f4cf9c,#5c3f18);--c-feil:light-dark(#fdeceb,#2b1718);--c-feil-l:light-dark(#f3c3c0,#5a2526);--c-oppg:light-dark(#eaf2fd,#131e2d);--c-oppg-l:light-dark(#c6d9f4,#284261);
+--k-gjett:light-dark(#6d28d9,#b69bff);--k-forkl:light-dark(#475569,#a9b5c7);--k-eks:light-dark(#b85a00,#ffa645);--k-feilf:light-dark(#c42323,#ff7a7a);--k-finn:light-dark(#be123c,#fb7193);--k-sort:light-dark(#0f766e,#4fd1c5);--k-utf:light-dark(#0369a1,#56b8ef);--k-endre:light-dark(#a21caf,#e27af0);--k-lag:light-dark(#4338ca,#a29dff);
+--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg2);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--int);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--mono)}html{scroll-padding-top:96px}
+.s{color:var(--str)}.i{color:var(--int)}.f{color:var(--float)}.c{color:var(--mute);font-style:italic}.fn{font-weight:700}.kw{color:var(--k-gjett);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ========== Topp og fremdrift ========== */
+.topp{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.topp-inn{max-width:960px;margin:auto;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.topp .kap{font-weight:800;font-size:15px;color:var(--mute)}
+.topp .tit{font-weight:800;font-size:18px;flex:1 1 220px}
+.pystatus{font-size:14px;font-weight:600;padding:5px 12px;border-radius:99px;background:var(--float-bg);color:var(--float);white-space:nowrap}
+.pystatus.klar{background:var(--str-bg);color:var(--str)}.pystatus.feil{background:var(--err-bg);color:var(--err)}
+.fremdrift{flex:1 1 100%;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute)}
+.bar{flex:1;height:10px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--str),var(--int),var(--float));transition:width .5s}
+header.hero{background:var(--bg);border-bottom:1px solid var(--line)}
+.hero-inn{max-width:960px;margin:auto;padding:28px 18px 22px}
+.hero h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+.hero .under{color:var(--mute);margin:8px 0 18px}
+.fargekode{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.dt{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:10px;font-weight:600;font-size:15px}
+.dt b{font-family:var(--mono);font-weight:700}
+.dt.str{background:var(--str-bg);color:var(--str)}.dt.int{background:var(--int-bg);color:var(--int)}.dt.float{background:var(--float-bg);color:var(--float)}.dt.feil{background:var(--err-bg);color:var(--err)}
+.kortforklaring{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-bottom:16px}
+.kortforklaring span{display:inline-flex;gap:6px;align-items:center}
+.kortforklaring i{width:18px;height:14px;border-radius:4px;border:1px solid var(--line);display:inline-block}
+details.maal{background:var(--bg2);border-radius:14px;padding:4px 16px}
+details.maal summary{cursor:pointer;font-weight:700;padding:10px 0}
+details.maal ul{margin:0 0 12px;padding-left:20px}
+
+/* ========== Kort i del 1 ========== */
+main{max-width:960px;margin:auto;padding:24px 18px 80px}
+.delhode{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:34px 0 16px}
+.delhode h2{font-size:clamp(26px,4vw,34px);font-weight:800}
+.delhode span{color:var(--mute)}
+.lenkeknapp{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;padding:4px}
+.blokk{display:flex;align-items:center;gap:14px;margin:72px 0 18px;padding-top:26px;border-top:2px solid var(--line);scroll-margin-top:100px}
+#del1>.blokk:first-child{margin-top:8px;border-top:0;padding-top:0}
+.blokk .bokstav{flex:none;width:52px;height:52px;border-radius:14px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px}
+.blokk h3{font-size:clamp(24px,3.4vw,32px);font-weight:800}
+.kort{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px clamp(16px,3vw,28px);margin-bottom:20px;scroll-margin-top:100px;animation:inn .4s ease}
+.kort.bg-forkl{background:var(--c-forkl);border-color:var(--c-forkl-l)}
+.kort.bg-eks{background:var(--c-eks);border-color:var(--c-eks-l)}
+.kort.bg-feil{background:var(--c-feil);border-color:var(--c-feil-l)}
+@keyframes inn{from{opacity:0;transform:translateY(14px)}}
+.kort-topp{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.ktype{font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;color:light-dark(#fff,#10131a);background:var(--kc)}
+.k-gjett{--kc:var(--k-gjett)}.k-forkl{--kc:var(--k-forkl)}.k-eks{--kc:var(--k-eks)}.k-feilf{--kc:var(--k-feilf)}.k-finn{--kc:var(--k-finn)}.k-sort{--kc:var(--k-sort)}.k-utf{--kc:var(--k-utf)}.k-endre{--kc:var(--k-endre)}.k-lag{--kc:var(--k-lag)}
+.tema{font-size:14px;color:var(--mute);font-weight:600}
+.spm{font-weight:700;font-size:18px;margin:0 0 10px}
+pre.kode{font-family:var(--mono);font-size:18px;background:var(--kode);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:0 0 14px;line-height:1.5}
+pre.kode.stor{font-size:clamp(20px,3.2vw,26px)}
+.inndatalapp{display:inline-flex;gap:8px;align-items:center;font-size:15px;font-weight:600;color:var(--mute);margin:-4px 0 14px;padding:6px 12px;border-radius:10px;border:1px dashed var(--line);background:var(--kode)}
+.inndatalapp code{color:var(--str);font-weight:700;font-size:17px}
+.alts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.alt{min-height:54px;font-family:var(--mono);font-size:19px;background:var(--kode);border:2px solid var(--line);border-radius:12px;padding:8px 12px;transition:border-color .15s}
+.alt:hover:not(:disabled){border-color:var(--k-gjett)}
+.alt.valgt{border-color:var(--k-gjett);background:color-mix(in srgb,var(--k-gjett) 10%,var(--kode))}
+.alt.rett{border-color:var(--str);background:var(--str-bg)}.alt.galt{border-color:var(--err);background:var(--err-bg)}
+.alt:disabled{cursor:default}
+.rad{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.kjor,.neste,.prim{background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:11px 22px;font-weight:800;min-height:46px}
+.kjor:disabled,.prim:disabled{opacity:.35;cursor:not-allowed}
+.sek{background:var(--kode);border:2px solid var(--line);border-radius:12px;padding:9px 16px;font-weight:600;min-height:46px}
+.vent{color:var(--mute);font-size:15px}
+.resultat{margin-top:16px}
+.terminal{border-radius:12px;border:1px solid var(--line);border-left:6px solid var(--tc);background:var(--kode);padding:12px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.terminal pre{margin:0;font-family:var(--mono);font-size:20px;color:var(--tc);white-space:pre-wrap;font-weight:700}
+.terminal .lapp{font-size:13px;font-weight:700;color:var(--tc)}
+.t-str{--tc:var(--str)}.t-int{--tc:var(--int)}.t-float{--tc:var(--float)}.t-feil{--tc:var(--err)}.t-ingen{--tc:var(--mute)}
+.dom{font-weight:800;margin:12px 0 4px}.dom.ja{color:var(--str)}.dom.nei{color:var(--err)}
+.etter{font-size:18px;margin:4px 0 14px}
+.setning{font-size:clamp(19px,2.6vw,23px);font-weight:600;margin:0 0 16px;line-height:1.35}
+.setning code,.etter code,.fv-svar code,.hintboks code{background:var(--kode);border:1px solid var(--line);padding:0 6px;border-radius:6px;font-size:.9em}
+.typer{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.typekort{border-radius:16px;padding:16px;background:var(--b);color:var(--fg)}
+.typekort h3{font-size:18px;font-weight:800;margin-bottom:10px}
+.typekort .ex{display:flex;gap:8px;flex-wrap:wrap}
+.typekort .ex code{font-size:24px;font-weight:700;background:var(--kode);padding:4px 12px;border-radius:10px}
+.typekort.str{--b:var(--str-bg);--fg:var(--str)}.typekort.int{--b:var(--int-bg);--fg:var(--int)}.typekort.float{--b:var(--float-bg);--fg:var(--float)}
+.eksrad{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,auto);gap:12px;align-items:center;margin-bottom:10px}
+.eksrad pre.kode{margin:0}
+.eksrad .merk{grid-column:1/-1;margin:-4px 0 4px;font-size:15px;color:var(--mute)}
+.pil{font-size:22px;color:var(--mute)}
+.chip{font-family:var(--mono);font-weight:700;font-size:20px;padding:6px 14px;border-radius:10px;color:var(--tc);background:var(--kode);border:2px solid color-mix(in srgb,var(--tc) 40%,transparent)}
+.sammenlign{display:grid;gap:10px;margin-bottom:16px}
+.sammenlign div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:center;background:var(--kode);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+.sammenlign b{font-weight:700}.sammenlign code{font-size:20px;color:var(--float);font-weight:700}
+.definer{background:var(--kode);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;display:grid;gap:14px;justify-items:center}
+.def-kode{font-family:var(--mono);font-size:clamp(34px,6vw,48px);font-weight:700;display:flex;gap:18px;align-items:center}
+.def-kode .lik{color:var(--mute)}
+.def-lapper{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;width:min(520px,100%)}
+.def-lapper div{border-radius:12px;padding:10px 14px;text-align:center;font-size:16px;background:var(--bg2)}
+.def-lapper b{display:block;font-size:18px}
+.def-pil{font-size:18px;font-weight:600;text-align:center}
+.def-pil code{background:var(--bg2);padding:0 6px;border-radius:6px}
+.fotnote{font-size:15px;color:var(--mute);border-top:1px solid var(--c-forkl-l);padding-top:10px;margin:6px 0 14px}
+
+/* ========== Modellkort og typiske feil ========== */
+.varlek{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;margin-bottom:12px}
+@media(max-width:680px){.varlek{grid-template-columns:minmax(0,1fr)}}
+.varkode{background:var(--kode);border:1px solid var(--line);border-radius:12px;padding:10px 0;font-family:var(--mono);font-size:18px}
+.varkode div{padding:4px 16px;border-left:5px solid transparent;opacity:.4;transition:opacity .3s,background .3s}
+.varkode div.ferdig{opacity:.8}
+.varkode div.naa{opacity:1;border-left-color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.boksscene{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:18px}
+.varboks{position:relative;width:200px;height:116px;border:4px solid var(--vc);border-top:0;border-radius:0 0 18px 18px;background:color-mix(in srgb,var(--vc) 12%,var(--kode));display:flex;align-items:center;justify-content:center;transition:border-color .4s,background .4s}
+.varboks .navnelapp{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--vc);color:light-dark(#fff,#10131a);font-family:var(--mono);font-weight:700;padding:2px 14px;border-radius:8px;transition:background .4s}
+.varboks .innhold{font-family:var(--mono);font-size:34px;font-weight:700;color:var(--vc)}
+.varboks .innhold.slipp{animation:slipp .5s cubic-bezier(.3,1.5,.6,1)}
+.varboks.hent{animation:hent .7s}
+@keyframes slipp{from{transform:translateY(-70px);opacity:0}}
+@keyframes hent{40%{box-shadow:0 0 0 10px color-mix(in srgb,var(--vc) 30%,transparent)}}
+.vb-int{--vc:var(--int)}.vb-float{--vc:var(--float)}.vb-str{--vc:var(--str)}.vb-tom{--vc:var(--mute)}
+.varut{width:100%;max-width:260px}
+.varut .tittel{font-size:13px;font-weight:700;color:var(--mute)}
+.varut pre{font-family:var(--mono);font-size:20px;font-weight:700;background:var(--kode);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:2px 0 0;min-height:44px;white-space:pre-wrap}
+.trinntekst{font-size:19px;font-weight:600;min-height:2.8em;margin:4px 0 12px}
+.trinntekst code{background:var(--kode);border:1px solid var(--line);padding:0 6px;border-radius:6px}
+.feilgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-bottom:16px}
+.feilkort{border:1px solid var(--c-feil-l);background:var(--kode);border-radius:14px;padding:12px 14px}
+.feilkort pre.kode{font-size:16px;margin-bottom:8px;padding:10px 12px;white-space:pre-wrap}
+.feilkort .inndatalapp{margin:0 0 8px;font-size:14px}
+.feilkort .terminal{margin-bottom:8px;padding:8px 12px}.feilkort .terminal pre{font-size:15px}
+.feilkort p{margin:0;font-weight:600}
+
+/* ========== Kodeeditor og utdata ========== */
+.ed{border:2px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.ed textarea{width:100%;min-height:110px;border:0;padding:12px;font:17px/1.5 var(--mono);background:var(--kode);color:var(--ink);resize:vertical}
+.CodeMirror{height:auto;min-height:100px;font:17px/1.55 var(--mono);background:var(--kode);color:var(--ink)}
+.CodeMirror-scroll{min-height:100px;max-height:480px}
+.CodeMirror-gutters{background:var(--bg2);border-right:1px solid var(--line)}
+.CodeMirror-linenumber{color:var(--mute)}.CodeMirror-cursor{border-left:2px solid var(--ink)}
+.CodeMirror-selected,.CodeMirror-focused .CodeMirror-selected{background:color-mix(in srgb,var(--int) 22%,transparent)!important}
+.cm-s-default .cm-string{color:var(--str)}.cm-s-default .cm-number{color:var(--int)}.cm-s-default .cm-flyt{color:var(--float)!important}
+.cm-s-default .cm-keyword{color:var(--k-gjett);font-weight:700}.cm-s-default .cm-builtin{color:var(--ink);font-weight:700}
+.cm-s-default .cm-comment{color:var(--mute)}.cm-s-default .cm-variable,.cm-s-default .cm-operator,.cm-s-default .cm-def,.cm-s-default .cm-property{color:var(--ink)}
+.feil-linje{background:var(--err-bg)!important}
+.knapper{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.stopp{background:var(--err);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800;min-height:46px}
+.utfelt{margin-top:6px}
+.utfelt .tittel{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px}
+.konsoll{font-family:var(--mono);font-size:17px;background:var(--kode);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 10px;min-height:48px}
+.konsoll pre{margin:0;font:inherit;white-space:pre-wrap}
+.konsoll .svar{color:var(--str);font-weight:700}
+.innrad{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.innrad label{white-space:pre-wrap}
+.innrad input{font:17px var(--mono);padding:6px 10px;border-radius:8px;border:2px solid var(--str);background:var(--str-bg);color:var(--ink);width:min(260px,100%)}
+.innrad button{border:0;background:var(--str);color:light-dark(#fff,#10131a);font-weight:800;border-radius:8px;padding:7px 14px;min-height:40px}
+.innhint{font-family:Figtree,system-ui,sans-serif;font-size:14px;color:var(--mute);margin-top:6px}
+.feilboks{border:1px solid var(--c-feil-l);border-left:6px solid var(--err);background:var(--kode);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.feilboks b{color:var(--err)}.feilboks p{margin:4px 0}.feilboks code{font-size:14px;color:var(--mute)}
+.sjekk{border-radius:12px;padding:12px 16px;margin-bottom:10px;font-weight:600;border:2px solid}
+.sjekk.ja{background:var(--str-bg);color:var(--str)}.sjekk.nei{background:var(--kode);color:var(--float);border-color:color-mix(in srgb,var(--float) 50%,transparent)}
+.sjekk ul{list-style:none;padding:0;margin:8px 0 0;font-weight:500;color:var(--ink)}
+.sjekk li::before{content:"✗ ";color:var(--err);font-weight:800}.sjekk li.ok::before{content:"✓ ";color:var(--str)}
+.hintboks{background:var(--kode);border:1px dashed var(--line);border-radius:12px;padding:10px 16px;margin-bottom:10px}
+.hintboks p{margin:4px 0}.hintboks pre{font-family:var(--mono);font-size:15px;margin:6px 0;background:var(--bg2);padding:8px 12px;border-radius:8px}
+
+/* ========== Oppgaver i del 2 ========== */
+.oversikt{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:26px}
+.flis{text-align:left;background:var(--c-oppg);border:2px solid var(--c-oppg-l);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;min-height:118px;position:relative}
+.flis:hover{border-color:var(--ink)}
+.flis .nr{font-weight:800;font-size:28px;line-height:1}
+.flis .ft{font-weight:700;padding-right:26px}
+.flis .hake,.oppg-hode .hake{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--str);color:light-dark(#fff,#10131a);display:none;align-items:center;justify-content:center;font-weight:800}
+.ferdig .hake{display:flex!important}
+.tag{font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;border:2px solid currentColor;background:var(--kode)}
+.tag.rask{color:var(--str)}.tag.dyp{color:var(--k-lag)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.oppg{background:var(--c-oppg);border:1px solid var(--c-oppg-l);border-radius:20px;margin-bottom:14px;scroll-margin-top:100px}
+.oppg-hode{width:100%;text-align:left;background:none;border:0;padding:18px clamp(16px,3vw,26px);display:flex;gap:14px;align-items:center;position:relative;padding-right:56px}
+.oppg-hode .nr{font-weight:800;font-size:30px;width:36px;flex:none}
+.oppg-hode .ht{flex:1;display:flex;flex-direction:column;gap:6px}
+.oppg-hode .ft{font-weight:800;font-size:20px}
+.oppg-hode .ide{font-size:13px;color:var(--mute)}
+.oppg-hode .hake{top:50%;transform:translateY(-50%);right:18px}
+.oppg-kropp{padding:0 clamp(16px,3vw,26px) 22px;border-top:1px solid var(--c-oppg-l)}
+.fortelling{font-size:19px;font-weight:600;margin:18px 0 6px}
+.del{margin-top:22px}
+.del>h4{margin:0 0 10px;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:600}
+.del>h4 .bokst{background:var(--ink);color:var(--bg);border-radius:8px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.del>h4 .dhake{color:var(--str);font-weight:800}
+.del>.kort{border:0;padding:0;margin:0;background:none;animation:none}
+.typetab{display:flex;flex-direction:column;gap:10px}
+.typerad{display:grid;grid-template-columns:minmax(130px,220px) minmax(0,1fr);gap:12px;align-items:center;border-bottom:1px solid var(--c-oppg-l);padding-bottom:10px}
+@media(max-width:600px){.typerad{grid-template-columns:minmax(0,1fr)}}
+.typerad pre.kode{margin:0;font-size:18px;padding:8px 12px}
+.typeknapper{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.typeknapper button{border:2px solid var(--line);background:var(--kode);border-radius:10px;padding:8px 12px;font-weight:600;font-size:15px;min-height:44px}
+.typeknapper button.rett{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,var(--kode));color:var(--tc)}
+.typeknapper button.galt{border-color:var(--err);color:var(--err);animation:rist .3s}
+@keyframes rist{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.flervalg{display:flex;flex-direction:column;gap:8px}
+.flervalg button{text-align:left;border:2px solid var(--line);background:var(--kode);border-radius:12px;padding:12px 16px;font-size:17px;min-height:48px}
+.flervalg button.rett{border-color:var(--str);background:var(--str-bg)}.flervalg button.galt{border-color:var(--err);background:var(--err-bg)}
+.fv-svar{margin-top:8px;font-weight:600}
+.sorter{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.sorter li{display:flex;gap:10px;align-items:center;background:var(--kode);border:2px solid var(--line);border-radius:12px;padding:6px 8px 6px 12px;cursor:grab}
+.sorter li.drar{opacity:.4}
+.sorter li pre.kode{margin:0;border:0;padding:6px 4px;flex:1;font-size:17px;background:none}
+.sorter .grip{color:var(--mute);font-weight:800;letter-spacing:-2px}
+.sorter .pk{display:flex;gap:4px}
+.sorter .pk button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg2);font-weight:800}
+.sorter .pk button:disabled{opacity:.3}
+.knekk{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
+.knekkrad{display:grid;grid-template-columns:minmax(150px,1fr) auto auto;gap:10px 14px;align-items:center;background:var(--kode);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+@media(max-width:700px){.knekkrad{grid-template-columns:minmax(0,1fr)}}
+.knekkrad .lab{display:block;font-size:12px;font-weight:700;color:var(--mute)}
+.knekkrad .inn code{font-size:20px;font-weight:700;color:var(--str)}
+.knekkrad .inn input{font:18px var(--mono);padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:var(--kode);color:var(--ink);width:100%}
+.knekkrad .gj{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.knekkrad .gj button{border:2px solid var(--line);background:var(--kode);border-radius:10px;padding:7px 12px;font-weight:600;min-height:44px}
+.knekkrad .gj button.valgt{border-color:var(--ink)}
+.knekkrad .res{grid-column:1/-1;display:none;gap:10px;flex-wrap:wrap;align-items:center}
+.knekkrad .res.vis{display:flex}
+.knekkrad .res .ut{font-family:var(--mono);font-weight:700;padding:6px 12px;border-radius:8px}
+.knekkrad .res .ut.ok{background:var(--str-bg);color:var(--str)}.knekkrad .res .ut.feil{background:var(--err-bg);color:var(--err)}
+.knekkrad .res .dom{margin:0}
+.knekkrad .hvorfor{grid-column:1/-1;font:16px Figtree,system-ui,sans-serif;padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:var(--kode);color:var(--ink)}
+.ideer{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.ideer span{background:var(--kode);border:1px solid var(--c-oppg-l);border-radius:99px;padding:4px 12px;font-size:15px}
+
+/* ========== Lag selv og avslutning ========== */
+.lagskjema{display:grid;gap:10px}
+.lagskjema label{font-weight:700;font-size:15px}
+.lagskjema input,.lagskjema textarea{font:17px var(--mono);padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--kode);color:var(--ink);width:100%}
+.lagskjema textarea{font-family:Figtree,system-ui,sans-serif;min-height:60px}
+.altinput{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.lagkort{border:3px dashed var(--k-gjett);border-radius:20px;padding:20px;margin-top:16px;background:var(--card)}
+.lagkort .forfatter{font-size:14px;color:var(--mute);margin-bottom:6px}
+.overlay{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:4vh 4vw;display:flex;flex-direction:column;justify-content:center}
+.overlay .lagkort{border:0;font-size:120%;max-width:1100px;width:100%;margin:auto}
+.overlay pre.kode.stor{font-size:clamp(26px,4vw,44px)}
+.overlay .alt{font-size:clamp(20px,2.6vw,30px);min-height:80px}
+.lukk{position:fixed;top:14px;right:14px;z-index:51}
+.slutt{background:var(--card);border-radius:20px;padding:24px clamp(16px,3vw,28px);border:1px solid var(--line);margin-top:34px}
+.slutt h2{font-size:30px;font-weight:800;margin-bottom:14px}
+.jegkan{display:flex;flex-direction:column;gap:10px}
+.jegkan label{display:flex;gap:12px;align-items:flex-start;font-size:18px;padding:10px 12px;border-radius:12px;background:var(--bg2);cursor:pointer;min-height:48px}
+.jegkan input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--str)}
+.jegkan label:has(input:checked){background:var(--str-bg)}
+.fot{color:var(--mute);font-size:14px;margin-top:30px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
