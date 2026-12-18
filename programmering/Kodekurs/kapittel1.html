@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kapittel 1 – Datatyper, variabler og utskrift</title>
+<meta name="claude:search" content="Interaktiv undervisningsside for nybegynnere i Python: kapittel 1 om datatyper, variabler, omgjøring mellom typer og input. Eleven gjetter hva Python svarer, kjører koden i nettleseren, leser korte forklaringskort og løser oppgaver med kodeeditor, sortering av kodelinjer og automatisk sjekk. Fargekode: tekst grønn, heltall blå, desimaltall oransje, feil rød; grå forklaringskort, oransje eksempler og blå oppgaver. Ligner et interaktivt kurs eller en kodelekeplass.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1116);--bg2:light-dark(#f3f5f8,#161a22);--card:light-dark(#ffffff,#171b24);--kode:light-dark(#ffffff,#0c0f14);--ink:light-dark(#141821,#e8ebf1);--mute:light-dark(#5b6475,#9aa3b5);--line:light-dark(#dde2ea,#2a303c);
+--str:light-dark(#0f8a4f,#3ecf86);--str-bg:light-dark(#e3f5ec,#123022);--int:light-dark(#1f5fe0,#78a6ff);--int-bg:light-dark(#e7eeff,#172443);--float:light-dark(#c96400,#ffa645);--float-bg:light-dark(#fff0dc,#3a2610);--err:light-dark(#d12c2c,#ff6b6b);--err-bg:light-dark(#fde8e8,#3d1717);
+--c-forkl:light-dark(#e9ecf1,#1d222c);--c-forkl-l:light-dark(#d3d9e2,#2f3644);--c-eks:light-dark(#fff1df,#2a2014);--c-eks-l:light-dark(#f4cf9c,#5c3f18);--c-feil:light-dark(#fdeceb,#2b1718);--c-feil-l:light-dark(#f3c3c0,#5a2526);--c-oppg:light-dark(#eaf2fd,#131e2d);--c-oppg-l:light-dark(#c6d9f4,#284261);
+--k-gjett:light-dark(#6d28d9,#b69bff);--k-forkl:light-dark(#475569,#a9b5c7);--k-eks:light-dark(#b85a00,#ffa645);--k-feilf:light-dark(#c42323,#ff7a7a);--k-finn:light-dark(#be123c,#fb7193);--k-sort:light-dark(#0f766e,#4fd1c5);--k-utf:light-dark(#0369a1,#56b8ef);--k-endre:light-dark(#a21caf,#e27af0);--k-lag:light-dark(#4338ca,#a29dff);
+--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg2);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--int);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--mono)}html{scroll-padding-top:96px}
+.s{color:var(--str)}.i{color:var(--int)}.f{color:var(--float)}.c{color:var(--mute);font-style:italic}.fn{font-weight:700}.kw{color:var(--k-gjett);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<!-- Felles meny langs venstre side. data-side = kapittelnummer -->
+<script src="motor/meny.js" data-side="1"></script>
+
+<style>
+.topp{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.topp-inn{max-width:960px;margin:auto;padding:12px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.topp .kap{font-weight:800;font-size:15px;color:var(--mute)}
+.topp .tit{font-weight:800;font-size:18px;flex:1 1 220px}
+.pystatus{font-size:14px;font-weight:600;padding:5px 12px;border-radius:99px;background:var(--float-bg);color:var(--float);white-space:nowrap}
+.pystatus.klar{background:var(--str-bg);color:var(--str)}.pystatus.feil{background:var(--err-bg);color:var(--err)}
+.fremdrift{flex:1 1 100%;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute)}
+.bar{flex:1;height:10px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--str),var(--int),var(--float));transition:width .5s}
+header.hero{background:var(--bg);border-bottom:1px solid var(--line)}
+.hero-inn{max-width:960px;margin:auto;padding:28px 18px 22px}
+.hero h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+.hero .under{color:var(--mute);margin:8px 0 18px}
+.fargekode{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.dt{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:10px;font-weight:600;font-size:15px}
+.dt b{font-family:var(--mono);font-weight:700}
+.dt.str{background:var(--str-bg);color:var(--str)}.dt.int{background:var(--int-bg);color:var(--int)}.dt.float{background:var(--float-bg);color:var(--float)}.dt.feil{background:var(--err-bg);color:var(--err)}
+.kortforklaring{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-bottom:16px}
+.kortforklaring span{display:inline-flex;gap:6px;align-items:center}
+.kortforklaring i{width:18px;height:14px;border-radius:4px;border:1px solid var(--line);display:inline-block}
+details.maal{background:var(--bg2);border-radius:14px;padding:4px 16px}
+details.maal summary{cursor:pointer;font-weight:700;padding:10px 0}
+details.maal ul{margin:0 0 12px;padding-left:20px}
+</style>
+<div class="topp"><div class="topp-inn">
+  <span class="kap">Kapittel 1</span><span class="tit">Datatyper, variabler og utskrift</span>
+  <span class="pystatus" id="pystatus">Python lastes …</span>
+  <div class="fremdrift"><div class="bar"><i id="bar"></i></div><span id="fremtekst">0 %</span></div>
+</div></div>
+<header class="hero"><div class="hero-inn">
+  <h1>Hva svarer Python?</h1>
+  <p class="under">Gjett først, kjør etterpå. Fargene viser hvilken type verdien er.</p>
+  <div class="fargekode">
+    <span class="dt str"><b>"hei"</b> tekst (str)</span>
+    <span class="dt int"><b>17</b> heltall (int)</span>
+    <span class="dt float"><b>2.5</b> desimaltall (float)</span>
+    <span class="dt feil"><b>Error</b> feil</span>
+  </div>
+  <div class="kortforklaring">
+    <span><i style="background:var(--card)"></i>Gjett</span>
+    <span><i style="background:var(--c-forkl)"></i>Forklaring</span>
+    <span><i style="background:var(--c-eks)"></i>Eksempel</span>
+    <span><i style="background:var(--c-feil)"></i>Typiske feil</span>
+    <span><i style="background:var(--c-oppg)"></i>Oppgaver</span>
+  </div>
+  <details class="maal"><summary>Læringsmål – Jeg kan …</summary><ul id="maal-liste"></ul></details>
+</div></header>
+
+<style>
+main{max-width:960px;margin:auto;padding:24px 18px 80px}
+.delhode{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:34px 0 16px}
+.delhode h2{font-size:clamp(26px,4vw,34px);font-weight:800}
+.delhode span{color:var(--mute)}
+.lenkeknapp{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;padding:4px}
+.blokk{display:flex;align-items:center;gap:14px;margin:72px 0 18px;padding-top:26px;border-top:2px solid var(--line);scroll-margin-top:100px}
+#del1>.blokk:first-child{margin-top:8px;border-top:0;padding-top:0}
+.blokk .bokstav{flex:none;width:52px;height:52px;border-radius:14px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px}
+.blokk h3{font-size:clamp(24px,3.4vw,32px);font-weight:800}
+.kort{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px clamp(16px,3vw,28px);margin-bottom:20px;scroll-margin-top:100px;animation:inn .4s ease}
+.kort.bg-forkl{background:var(--c-forkl);border-color:var(--c-forkl-l)}
+.kort.bg-eks{background:var(--c-eks);border-color:var(--c-eks-l)}
+.kort.bg-feil{background:var(--c-feil);border-color:var(--c-feil-l)}
+@keyframes inn{from{opacity:0;transform:translateY(14px)}}
+.kort-topp{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.ktype{font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;color:light-dark(#fff,#10131a);background:var(--kc)}
+.k-gjett{--kc:var(--k-gjett)}.k-forkl{--kc:var(--k-forkl)}.k-eks{--kc:var(--k-eks)}.k-feilf{--kc:var(--k-feilf)}.k-finn{--kc:var(--k-finn)}.k-sort{--kc:var(--k-sort)}.k-utf{--kc:var(--k-utf)}.k-endre{--kc:var(--k-endre)}.k-lag{--kc:var(--k-lag)}
+.tema{font-size:14px;color:var(--mute);font-weight:600}
+.spm{font-weight:700;font-size:18px;margin:0 0 10px}
+pre.kode{font-family:var(--mono);font-size:18px;background:var(--kode);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:0 0 14px;line-height:1.5}
+pre.kode.stor{font-size:clamp(20px,3.2vw,26px)}
+.inndatalapp{display:inline-flex;gap:8px;align-items:center;font-size:15px;font-weight:600;color:var(--mute);margin:-4px 0 14px;padding:6px 12px;border-radius:10px;border:1px dashed var(--line);background:var(--kode)}
+.inndatalapp code{color:var(--str);font-weight:700;font-size:17px}
+.alts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.alt{min-height:54px;font-family:var(--mono);font-size:19px;background:var(--kode);border:2px solid var(--line);border-radius:12px;padding:8px 12px;transition:border-color .15s}
+.alt:hover:not(:disabled){border-color:var(--k-gjett)}
+.alt.valgt{border-color:var(--k-gjett);background:color-mix(in srgb,var(--k-gjett) 10%,var(--kode))}
+.alt.rett{border-color:var(--str);background:var(--str-bg)}.alt.galt{border-color:var(--err);background:var(--err-bg)}
+.alt:disabled{cursor:default}
+.rad{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.kjor,.neste,.prim{background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:11px 22px;font-weight:800;min-height:46px}
+.kjor:disabled,.prim:disabled{opacity:.35;cursor:not-allowed}
+.sek{background:var(--kode);border:2px solid var(--line);border-radius:12px;padding:9px 16px;font-weight:600;min-height:46px}
+.vent{color:var(--mute);font-size:15px}
+.resultat{margin-top:16px}
+.terminal{border-radius:12px;border:1px solid var(--line);border-left:6px solid var(--tc);background:var(--kode);padding:12px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.terminal pre{margin:0;font-family:var(--mono);font-size:20px;color:var(--tc);white-space:pre-wrap;font-weight:700}
+.terminal .lapp{font-size:13px;font-weight:700;color:var(--tc)}
+.t-str{--tc:var(--str)}.t-int{--tc:var(--int)}.t-float{--tc:var(--float)}.t-feil{--tc:var(--err)}.t-ingen{--tc:var(--mute)}
+.dom{font-weight:800;margin:12px 0 4px}.dom.ja{color:var(--str)}.dom.nei{color:var(--err)}
+.etter{font-size:18px;margin:4px 0 14px}
+.setning{font-size:clamp(19px,2.6vw,23px);font-weight:600;margin:0 0 16px;line-height:1.35}
+.setning code,.etter code,.fv-svar code,.hintboks code{background:var(--kode);border:1px solid var(--line);padding:0 6px;border-radius:6px;font-size:.9em}
+.typer{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.typekort{border-radius:16px;padding:16px;background:var(--b);color:var(--fg)}
+.typekort h3{font-size:18px;font-weight:800;margin-bottom:10px}
+.typekort .ex{display:flex;gap:8px;flex-wrap:wrap}
+.typekort .ex code{font-size:24px;font-weight:700;background:var(--kode);padding:4px 12px;border-radius:10px}
+.typekort.str{--b:var(--str-bg);--fg:var(--str)}.typekort.int{--b:var(--int-bg);--fg:var(--int)}.typekort.float{--b:var(--float-bg);--fg:var(--float)}
+.eksrad{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,auto);gap:12px;align-items:center;margin-bottom:10px}
+.eksrad pre.kode{margin:0}
+.eksrad .merk{grid-column:1/-1;margin:-4px 0 4px;font-size:15px;color:var(--mute)}
+.pil{font-size:22px;color:var(--mute)}
+.chip{font-family:var(--mono);font-weight:700;font-size:20px;padding:6px 14px;border-radius:10px;color:var(--tc);background:var(--kode);border:2px solid color-mix(in srgb,var(--tc) 40%,transparent)}
+.sammenlign{display:grid;gap:10px;margin-bottom:16px}
+.sammenlign div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:center;background:var(--kode);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+.sammenlign b{font-weight:700}.sammenlign code{font-size:20px;color:var(--float);font-weight:700}
+.definer{background:var(--kode);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;display:grid;gap:14px;justify-items:center}
+.def-kode{font-family:var(--mono);font-size:clamp(34px,6vw,48px);font-weight:700;display:flex;gap:18px;align-items:center}
+.def-kode .lik{color:var(--mute)}
+.def-lapper{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;width:min(520px,100%)}
+.def-lapper div{border-radius:12px;padding:10px 14px;text-align:center;font-size:16px;background:var(--bg2)}
+.def-lapper b{display:block;font-size:18px}
+.def-pil{font-size:18px;font-weight:600;text-align:center}
+.def-pil code{background:var(--bg2);padding:0 6px;border-radius:6px}
+.fotnote{font-size:15px;color:var(--mute);border-top:1px solid var(--c-forkl-l);padding-top:10px;margin:6px 0 14px}
+</style>
+<main>
+  <div class="delhode"><h2>Del 1 · Ny kunnskap</h2><span>ca. 15 minutter</span><button class="lenkeknapp" id="visalle">Lærer: vis alle kort</button></div>
+  <div id="del1"></div>
+  <div class="kort" id="del1-slutt" hidden><div class="setning">Del 1 er ferdig. Nå skal du bruke det du har lært.</div><a class="prim" href="#del2" style="display:inline-block;text-decoration:none">Til oppgavene ↓</a></div>
+
+<style>
+.varlek{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;margin-bottom:12px}
+@media(max-width:680px){.varlek{grid-template-columns:minmax(0,1fr)}}
+.varkode{background:var(--kode);border:1px solid var(--line);border-radius:12px;padding:10px 0;font-family:var(--mono);font-size:18px}
+.varkode div{padding:4px 16px;border-left:5px solid transparent;opacity:.4;transition:opacity .3s,background .3s}
+.varkode div.ferdig{opacity:.8}
+.varkode div.naa{opacity:1;border-left-color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.boksscene{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:18px}
+.varboks{position:relative;width:200px;height:116px;border:4px solid var(--vc);border-top:0;border-radius:0 0 18px 18px;background:color-mix(in srgb,var(--vc) 12%,var(--kode));display:flex;align-items:center;justify-content:center;transition:border-color .4s,background .4s}
+.varboks .navnelapp{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:var(--vc);color:light-dark(#fff,#10131a);font-family:var(--mono);font-weight:700;padding:2px 14px;border-radius:8px;transition:background .4s}
+.varboks .innhold{font-family:var(--mono);font-size:34px;font-weight:700;color:var(--vc)}
+.varboks .innhold.slipp{animation:slipp .5s cubic-bezier(.3,1.5,.6,1)}
+.varboks.hent{animation:hent .7s}
+@keyframes slipp{from{transform:translateY(-70px);opacity:0}}
+@keyframes hent{40%{box-shadow:0 0 0 10px color-mix(in srgb,var(--vc) 30%,transparent)}}
+.vb-int{--vc:var(--int)}.vb-str{--vc:var(--str)}.vb-tom{--vc:var(--mute)}
+.varut{width:100%;max-width:260px}
+.varut .tittel{font-size:13px;font-weight:700;color:var(--mute)}
+.varut pre{font-family:var(--mono);font-size:20px;font-weight:700;background:var(--kode);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:2px 0 0;min-height:44px;white-space:pre-wrap}
+.trinntekst{font-size:19px;font-weight:600;min-height:2.8em;margin:4px 0 12px}
+.trinntekst code{background:var(--kode);border:1px solid var(--line);padding:0 6px;border-radius:6px}
+.feilgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-bottom:16px}
+.feilkort{border:1px solid var(--c-feil-l);background:var(--kode);border-radius:14px;padding:12px 14px}
+.feilkort pre.kode{font-size:16px;margin-bottom:8px;padding:10px 12px;white-space:pre-wrap}
+.feilkort .inndatalapp{margin:0 0 8px;font-size:14px}
+.feilkort .terminal{margin-bottom:8px;padding:8px 12px}.feilkort .terminal pre{font-size:15px}
+.feilkort p{margin:0;font-weight:600}
+</style>
+
+<style>
+.ed{border:2px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.ed textarea{width:100%;min-height:110px;border:0;padding:12px;font:17px/1.5 var(--mono);background:var(--kode);color:var(--ink);resize:vertical}
+.CodeMirror{height:auto;min-height:100px;font:17px/1.55 var(--mono);background:var(--kode);color:var(--ink)}
+.CodeMirror-scroll{min-height:100px;max-height:480px}
+.CodeMirror-gutters{background:var(--bg2);border-right:1px solid var(--line)}
+.CodeMirror-linenumber{color:var(--mute)}.CodeMirror-cursor{border-left:2px solid var(--ink)}
+.CodeMirror-selected,.CodeMirror-focused .CodeMirror-selected{background:color-mix(in srgb,var(--int) 22%,transparent)!important}
+.cm-s-default .cm-string{color:var(--str)}.cm-s-default .cm-number{color:var(--int)}.cm-s-default .cm-flyt{color:var(--float)!important}
+.cm-s-default .cm-keyword{color:var(--k-gjett);font-weight:700}.cm-s-default .cm-builtin{color:var(--ink);font-weight:700}
+.cm-s-default .cm-comment{color:var(--mute)}.cm-s-default .cm-variable,.cm-s-default .cm-operator,.cm-s-default .cm-def,.cm-s-default .cm-property{color:var(--ink)}
+.feil-linje{background:var(--err-bg)!important}
+.knapper{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.stopp{background:var(--err);color:#fff;border:0;border-radius:12px;padding:11px 18px;font-weight:800;min-height:46px}
+.utfelt{margin-top:6px}
+.utfelt .tittel{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px}
+.konsoll{font-family:var(--mono);font-size:17px;background:var(--kode);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 10px;min-height:48px}
+.konsoll pre{margin:0;font:inherit;white-space:pre-wrap}
+.konsoll .svar{color:var(--str);font-weight:700}
+.innrad{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.innrad label{white-space:pre-wrap}
+.innrad input{font:17px var(--mono);padding:6px 10px;border-radius:8px;border:2px solid var(--str);background:var(--str-bg);color:var(--ink);width:min(260px,100%)}
+.innrad button{border:0;background:var(--str);color:light-dark(#fff,#10131a);font-weight:800;border-radius:8px;padding:7px 14px;min-height:40px}
+.innhint{font-family:Figtree,system-ui,sans-serif;font-size:14px;color:var(--mute);margin-top:6px}
+.feilboks{border:1px solid var(--c-feil-l);border-left:6px solid var(--err);background:var(--kode);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+.feilboks b{color:var(--err)}.feilboks p{margin:4px 0}.feilboks code{font-size:14px;color:var(--mute)}
+.sjekk{border-radius:12px;padding:12px 16px;margin-bottom:10px;font-weight:600;border:2px solid}
+.sjekk.ja{background:var(--str-bg);color:var(--str)}.sjekk.nei{background:var(--kode);color:var(--float);border-color:color-mix(in srgb,var(--float) 50%,transparent)}
+.sjekk ul{list-style:none;padding:0;margin:8px 0 0;font-weight:500;color:var(--ink)}
+.sjekk li::before{content:"✗ ";color:var(--err);font-weight:800}.sjekk li.ok::before{content:"✓ ";color:var(--str)}
+.hintboks{background:var(--kode);border:1px dashed var(--line);border-radius:12px;padding:10px 16px;margin-bottom:10px}
+.hintboks p{margin:4px 0}.hintboks pre{font-family:var(--mono);font-size:15px;margin:6px 0;background:var(--bg2);padding:8px 12px;border-radius:8px}
+</style>
+
+<style>
+.oversikt{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:26px}
+.flis{text-align:left;background:var(--c-oppg);border:2px solid var(--c-oppg-l);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;min-height:118px;position:relative}
+.flis:hover{border-color:var(--ink)}
+.flis .nr{font-weight:800;font-size:28px;line-height:1}
+.flis .ft{font-weight:700;padding-right:26px}
+.flis .hake,.oppg-hode .hake{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:var(--str);color:light-dark(#fff,#10131a);display:none;align-items:center;justify-content:center;font-weight:800}
+.ferdig .hake{display:flex!important}
+.tag{font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;border:2px solid currentColor;background:var(--kode)}
+.tag.rask{color:var(--str)}.tag.dyp{color:var(--k-lag)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.oppg{background:var(--c-oppg);border:1px solid var(--c-oppg-l);border-radius:20px;margin-bottom:14px;scroll-margin-top:100px}
+.oppg-hode{width:100%;text-align:left;background:none;border:0;padding:18px clamp(16px,3vw,26px);display:flex;gap:14px;align-items:center;position:relative;padding-right:56px}
+.oppg-hode .nr{font-weight:800;font-size:30px;width:36px;flex:none}
+.oppg-hode .ht{flex:1;display:flex;flex-direction:column;gap:6px}
+.oppg-hode .ft{font-weight:800;font-size:20px}
+.oppg-hode .ide{font-size:13px;color:var(--mute)}
+.oppg-hode .hake{top:50%;transform:translateY(-50%);right:18px}
+.oppg-kropp{padding:0 clamp(16px,3vw,26px) 22px;border-top:1px solid var(--c-oppg-l)}
+.fortelling{font-size:19px;font-weight:600;margin:18px 0 6px}
+.del{margin-top:22px}
+.del>h4{margin:0 0 10px;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:600}
+.del>h4 .bokst{background:var(--ink);color:var(--bg);border-radius:8px;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.del>h4 .dhake{color:var(--str);font-weight:800}
+.del>.kort{border:0;padding:0;margin:0;background:none;animation:none}
+.typetab{display:flex;flex-direction:column;gap:10px}
+.typerad{display:grid;grid-template-columns:minmax(130px,220px) minmax(0,1fr);gap:12px;align-items:center;border-bottom:1px solid var(--c-oppg-l);padding-bottom:10px}
+@media(max-width:600px){.typerad{grid-template-columns:minmax(0,1fr)}}
+.typerad pre.kode{margin:0;font-size:18px;padding:8px 12px}
+.typeknapper{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.typeknapper button{border:2px solid var(--line);background:var(--kode);border-radius:10px;padding:8px 12px;font-weight:600;font-size:15px;min-height:44px}
+.typeknapper button.rett{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,var(--kode));color:var(--tc)}
+.typeknapper button.galt{border-color:var(--err);color:var(--err);animation:rist .3s}
+@keyframes rist{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.flervalg{display:flex;flex-direction:column;gap:8px}
+.flervalg button{text-align:left;border:2px solid var(--line);background:var(--kode);border-radius:12px;padding:12px 16px;font-size:17px;min-height:48px}
+.flervalg button.rett{border-color:var(--str);background:var(--str-bg)}.flervalg button.galt{border-color:var(--err);background:var(--err-bg)}
+.fv-svar{margin-top:8px;font-weight:600}
+.sorter{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.sorter li{display:flex;gap:10px;align-items:center;background:var(--kode);border:2px solid var(--line);border-radius:12px;padding:6px 8px 6px 12px;cursor:grab}
+.sorter li.drar{opacity:.4}
+.sorter li pre.kode{margin:0;border:0;padding:6px 4px;flex:1;font-size:17px;background:none}
+.sorter .grip{color:var(--mute);font-weight:800;letter-spacing:-2px}
+.sorter .pk{display:flex;gap:4px}
+.sorter .pk button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg2);font-weight:800}
+.sorter .pk button:disabled{opacity:.3}
+.knekk{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
+.knekkrad{display:grid;grid-template-columns:minmax(150px,1fr) auto auto;gap:10px 14px;align-items:center;background:var(--kode);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+@media(max-width:700px){.knekkrad{grid-template-columns:minmax(0,1fr)}}
+.knekkrad .lab{display:block;font-size:12px;font-weight:700;color:var(--mute)}
+.knekkrad .inn code{font-size:20px;font-weight:700;color:var(--str)}
+.knekkrad .inn input{font:18px var(--mono);padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:var(--kode);color:var(--ink);width:100%}
+.knekkrad .gj{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.knekkrad .gj button{border:2px solid var(--line);background:var(--kode);border-radius:10px;padding:7px 12px;font-weight:600;min-height:44px}
+.knekkrad .gj button.valgt{border-color:var(--ink)}
+.knekkrad .res{grid-column:1/-1;display:none;gap:10px;flex-wrap:wrap;align-items:center}
+.knekkrad .res.vis{display:flex}
+.knekkrad .res .ut{font-family:var(--mono);font-weight:700;padding:6px 12px;border-radius:8px}
+.knekkrad .res .ut.ok{background:var(--str-bg);color:var(--str)}.knekkrad .res .ut.feil{background:var(--err-bg);color:var(--err)}
+.knekkrad .res .dom{margin:0}
+.knekkrad .hvorfor{grid-column:1/-1;font:16px Figtree,system-ui,sans-serif;padding:8px 12px;border-radius:8px;border:2px solid var(--line);background:var(--kode);color:var(--ink)}
+.ideer{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.ideer span{background:var(--kode);border:1px solid var(--c-oppg-l);border-radius:99px;padding:4px 12px;font-size:15px}
+</style>
+  <div class="delhode" id="del2"><h2>Del 2 · Oppgaver</h2><span>Velg selv rekkefølge. 1–5 er raske, 6–9 er fordypning.</span></div>
+  <div class="oversikt" id="oversikt"></div>
+  <div id="oppgaver"></div>
+
+<style>
+.lagskjema{display:grid;gap:10px}
+.lagskjema label{font-weight:700;font-size:15px}
+.lagskjema input,.lagskjema textarea{font:17px var(--mono);padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--kode);color:var(--ink);width:100%}
+.lagskjema textarea{font-family:Figtree,system-ui,sans-serif;min-height:60px}
+.altinput{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.lagkort{border:3px dashed var(--k-gjett);border-radius:20px;padding:20px;margin-top:16px;background:var(--card)}
+.lagkort .forfatter{font-size:14px;color:var(--mute);margin-bottom:6px}
+.overlay{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:4vh 4vw;display:flex;flex-direction:column;justify-content:center}
+.overlay .lagkort{border:0;font-size:120%;max-width:1100px;width:100%;margin:auto}
+.overlay pre.kode.stor{font-size:clamp(26px,4vw,44px)}
+.overlay .alt{font-size:clamp(20px,2.6vw,30px);min-height:80px}
+.lukk{position:fixed;top:14px;right:14px;z-index:51}
+.slutt{background:var(--card);border-radius:20px;padding:24px clamp(16px,3vw,28px);border:1px solid var(--line);margin-top:34px}
+.slutt h2{font-size:30px;font-weight:800;margin-bottom:14px}
+.jegkan{display:flex;flex-direction:column;gap:10px}
+.jegkan label{display:flex;gap:12px;align-items:flex-start;font-size:18px;padding:10px 12px;border-radius:12px;background:var(--bg2);cursor:pointer;min-height:48px}
+.jegkan input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--str)}
+.jegkan label:has(input:checked){background:var(--str-bg)}
+.fot{color:var(--mute);font-size:14px;margin-top:30px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+</style>
+  <section class="slutt" id="slutt">
+    <h2>Hva kan du nå?</h2>
+    <p style="margin:0 0 14px;color:var(--mute)">Kryss av det du mener du kan.</p>
+    <div class="jegkan" id="jegkan"></div>
+    <p id="alleKryss" style="font-weight:800;color:var(--str);font-size:19px" hidden>Sterkt! Du er klar for kapittel 2.</p>
+  </section>
+  <div class="fot"><span>Prototyp · Kapittel 1 av 6 · Fremdriften lagres bare i denne nettleseren.</span><button class="sek" id="nullstill">Nullstill fremdrift</button></div>
+</main>
+<div id="overlayrot"></div>
+
+<script type="text/x-python" id="py-setup">
+import sys, io, json
+
+class _TrengerInput(Exception):
+    pass
+
+class _Tee:
+    def __init__(self, *strommer):
+        self.strommer = strommer
+    def write(self, x):
+        for s in self.strommer:
+            s.write(x)
+        return len(x)
+    def flush(self):
+        pass
+
+def _kjor(kode, svar):
+    alt = io.StringIO()
+    ren = io.StringIO()
+    old = sys.stdout
+    sys.stdout = _Tee(alt, ren)
+    g = {"__name__": "__main__"}
+    ko = [str(x) for x in svar]
+    def _input(prompt=""):
+        prompt = str(prompt)
+        alt.write(prompt)
+        if not ko:
+            raise _TrengerInput(prompt)
+        v = ko.pop(0)
+        alt.write(v + "\n")
+        return v
+    g["input"] = _input
+    err = None
+    trenger = None
+    try:
+        exec(compile(kode, "<din kode>", "exec"), g)
+    except _TrengerInput as e:
+        trenger = e.args[0]
+    except SyntaxError as e:
+        err = [type(e).__name__, str(e.msg), e.lineno]
+    except BaseException as e:
+        line = None
+        tb = e.__traceback__
+        while tb is not None:
+            if tb.tb_frame.f_code.co_filename == "<din kode>":
+                line = tb.tb_lineno
+            tb = tb.tb_next
+        err = [type(e).__name__, str(e), line]
+    finally:
+        sys.stdout = old
+    return alt.getvalue(), ren.getvalue(), err, trenger, g
+
+def _prov(kode, svar):
+    alt, ren, err, trenger, g = _kjor(kode, svar)
+    navn = err[0] if err else ("ForLiteInput" if trenger is not None else None)
+    return alt, ren, navn
+
+def __run(kode, test, svar_json):
+    alt, ren, err, trenger, g = _kjor(kode, json.loads(svar_json))
+    res = {"out": alt, "err": err, "trenger": trenger, "ok": None, "msg": None, "krav": None}
+    if err is None and trenger is None and test:
+        t = {k: v for k, v in g.items() if not k.startswith("__")}
+        t.update({"__utdata": alt, "__print": ren, "__kode": kode, "__prov": lambda s: _prov(kode, s)})
+        try:
+            exec(test, t)
+            res["ok"] = bool(t.get("__ok"))
+            m = t.get("__msg")
+            res["msg"] = None if m is None else str(m)
+            k = t.get("__krav")
+            if k:
+                res["krav"] = [[str(a), bool(b)] for a, b in k]
+        except BaseException:
+            res["ok"] = False
+            res["msg"] = "Sjekken fant ikke det den lette etter. Har du brukt riktige variabelnavn?"
+    return json.dumps(res)
+</script>
+
+<!-- ============================================================
+     INNHOLD – kapittel 1 (kan flyttes til innhold/kapittel1.js)
+     ============================================================ -->
+<script>
+const KAPITTEL1 = {
+  nr: 1,
+  tittel: 'Datatyper, variabler og utskrift',
+  maal: [
+    'Jeg kan forklare forskjellen på tekst (str), heltall (int) og desimaltall (float).',
+    'Jeg kan forutsi hva Python svarer når tekst og tall brukes med + og *, og forklare hvorfor.',
+    'Jeg kan lagre verdier i variabler og bruke dem i utregninger.',
+    'Jeg kan gjøre om mellom datatyper med int(), float() og str().',
+    'Jeg kan bruke input() og gjøre om svaret til riktig datatype.',
+    'Jeg kan bruke punktum som desimaltegn og skrive ut svar med forklarende tekst.'
+  ],
+
+  // ---------- DEL 1: gjett → kjør → kort ----------
+  // blokk: vises som skillelinje over første kort i en ny blokk
+  del1: [
+    {id:'a1', blokk:'A · Tekst og tall', type:'gjett', kode:'print(2 + 3)',
+     alt:['5','23','"2 + 3"','Feilmelding'], svar:0, utdata:'5', dtype:'int',
+     etter:'Uten anførselstegn er 2 og 3 tall. Python regner.'},
+    {id:'a2', type:'gjett', kode:'print("2" + "3")',
+     alt:['5','23','"2" + "3"','Feilmelding'], svar:1, utdata:'23', dtype:'str',
+     etter:'Med anførselstegn er "2" og "3" tekst. Tekst settes etter hverandre.'},
+    {id:'a3', type:'gjett', kode:'print("2" + 3)',
+     alt:['5','23','5.0','Feilmelding'], svar:3, utdata:'TypeError: can only concatenate str (not "int") to str', dtype:'feil',
+     etter:'Python vet ikke om du vil regne eller sette sammen tekst – derfor feil.'},
+    {id:'a4', type:'forklar', visTyper:true,
+     setning:'Anførselstegn betyr tekst. Python setter tekst etter hverandre, men regner med tall.'},
+
+    {id:'b1', blokk:'B · Tekst og *', type:'gjett', kode:'print("5" * 3)',
+     alt:['15','555','Feilmelding'], svar:1, utdata:'555', dtype:'str',
+     etter:'Tekst ganget med et tall gjentas.'},
+
+    {id:'c1', blokk:'C · Variabler', type:'gjett', kode:'pris = 20\nprint(pris * 3)',
+     alt:['60','202020','pris pris pris','Feilmelding'], svar:0, utdata:'60', dtype:'int',
+     etter:'pris står for tallet 20. Python regner 20 * 3.'},
+    {id:'c2', type:'gjett', kode:'pris = "20"\nprint(pris * 3)',
+     alt:['60','202020','Feilmelding'], svar:1, utdata:'202020', dtype:'str',
+     etter:'Nå står pris for teksten "20". Teksten gjentas tre ganger.'},
+    {id:'c2d', type:'forklar',
+     setning:'Likhetstegnet brukes til å definere variabler. `a = 2` betyr: fra nå av står a for tallet 2.',
+     definer:{navn:'a', verdi:'2', dtype:'int', tekst:'Høyre side får navnet på venstre side.'},
+     fotnote:'I matematikken betyr = at to sider er like. I programmering betyr = «gi navn til».'},
+    {id:'c3', type:'variabel',
+     setning:'Vi kan tenke på dette som en boks med en navnelapp: verdien ligger i boksen, navnet står på lappen.',
+     linjer:['pris = 20', 'print(pris * 3)', 'pris = "20"', 'print(pris * 3)'],
+     trinn:[
+       {linje:0, tekst:'`pris = 20`: 20 legges i boksen, og navnelappen pris settes på.', verdi:'20', t:'int'},
+       {linje:1, tekst:'Når Python møter navnet, henter den verdien som ligger i boksen.', verdi:'20', t:'int', ut:'60', hent:true},
+       {linje:2, tekst:'Fra nå av står pris for teksten "20". Den gamle verdien tas ut av boksen.', verdi:'"20"', t:'str'},
+       {linje:3, tekst:'Typen til verdien bestemmer hva som skjer.', verdi:'"20"', t:'str', ut:'202020', hent:true}
+     ],
+     fotnote:'Boksen er en modell – en måte å tenke på. Egentlig er en variabel et navn som viser til en verdi i datamaskinens minne.'},
+    {id:'c4', type:'gjett', kode:'pris = 20\npris = 30\nprint(pris)',
+     alt:['20','30','50','2030'], svar:1, utdata:'30', dtype:'int',
+     etter:'Fra nå av står pris for 30. Den gamle verdien er borte – boksen har bare plass til én verdi.'},
+
+    {id:'v1', blokk:'D · Variabler som endrer seg', type:'gjett', kode:'x = 5\nx = x + 2\nprint(x)',
+     alt:['5','7','52','Feilmelding'], svar:1, utdata:'7', dtype:'int',
+     etter:'Høyre side regnes ut først: 5 + 2 = 7. Så får 7 navnet x.'},
+    {id:'v2', type:'forklar',
+     setning:'Høyre side regnes ut med den gamle verdien. Svaret får navnet på venstre side.',
+     eks:[{kode:'x = 5', res:'x står for 5', dtype:'int'},
+          {kode:'x = x + 2', res:'x står for 7', dtype:'int', merk:'Høyre side: 5 + 2 = 7. Fra nå av står x for 7.'},
+          {kode:'x = x * 3', res:'x står for 21', dtype:'int', merk:'Høyre side: 7 * 3 = 21. Fra nå av står x for 21.'}],
+     fotnote:'Gammel verdi (høyre side) bestemmer ny verdi (venstre side).'},
+    {id:'v3', type:'gjett', kode:'penger = 100\npenger = penger - 30\npenger = penger - 30\nprint(penger)',
+     alt:['70','40','100','30'], svar:1, utdata:'40', dtype:'int',
+     etter:'100 → 70 → 40. Hver gang regnes høyre side ut med den gamle verdien.'},
+    {id:'v4', type:'gjett', kode:'ord = "ha"\nord = ord + "ha"\nord = ord + "!"\nprint(ord)',
+     alt:['ha!','haha!','hahaha!','Feilmelding'], svar:1, utdata:'haha!', dtype:'str',
+     etter:'Det samme virker med tekst: "ha" → "haha" → "haha!"'},
+    {id:'v5', type:'gjett', kode:'a = 3\nb = a + 4\na = 10\nprint(b)',
+     alt:['7','14','10','Feilmelding'], svar:0, utdata:'7', dtype:'int',
+     etter:'b = a + 4 ga 7 navnet b. At a senere står for 10, endrer ikke b.'},
+    {id:'v6', type:'gjett', kode:'a = 2\nb = 5\na = b\nb = a\nprint(a, b)',
+     alt:['2 5','5 2','5 5','2 2'], svar:2, utdata:'5 5', dtype:'int', lapp:'to heltall',
+     etter:'a = b: fra nå av står a for 5, og 2-tallet er borte. b = a: b står også for 5.'},
+
+    {id:'d1', blokk:'E · Desimaltall og komma', type:'gjett', kode:'print(2.5 * 2)',
+     alt:['5','5.0','Feilmelding'], svar:1, utdata:'5.0', dtype:'float',
+     etter:'2.5 er et desimaltall (float). Da blir svaret også et desimaltall.'},
+    {id:'d2', type:'gjett', kode:'print(2,5 * 2)',
+     alt:['5.0','2 10','50','Feilmelding'], svar:1, utdata:'2 10', dtype:'int', lapp:'to heltall',
+     etter:'Komma gjør 2,5 til to tall: 2 og 5 * 2.'},
+    {id:'d3', type:'forklar',
+     setning:'Python bruker punktum som desimaltegn. Komma skiller to verdier.',
+     eks:[{kode:'print(2.5)', res:'2.5', dtype:'float', merk:'Ett desimaltall (float)'},
+          {kode:'print(2,5)', res:'2 5', dtype:'int', merk:'To heltall (int): 2 og 5'}]},
+    {id:'d4', type:'gjett', kode:'print(0.1 + 0.2)',
+     alt:['0.3','0.30000000000000004','0.12','Feilmelding'], svar:1, utdata:'0.30000000000000004', dtype:'float',
+     etter:'Nesten 0.3 – men ikke helt!'},
+    {id:'d5', type:'forklar',
+     setning:'Datamaskinen regner i totallssystemet. Der kan 0.1 ikke skrives helt nøyaktig – akkurat som 1/3 aldri blir ferdig i titallssystemet.',
+     sammenlign:[{tekst:'1/3 i titallssystemet', verdi:'0.3333333333…'}, {tekst:'0.1 i totallssystemet', verdi:'0.0001100110011…'}],
+     fotnote:'Derfor kan desimaltall få små avvik. Du trenger ikke gjøre noe med det – bare vit at det kan skje.'},
+
+    {id:'e1', blokk:'F · Gjøre om mellom typer', type:'gjett', kode:'print(int("5") + 3)',
+     alt:['8','53','Feilmelding'], svar:0, utdata:'8', dtype:'int',
+     etter:'int("5") gjør teksten "5" om til tallet 5. Da kan Python regne.'},
+    {id:'e2', type:'gjett', kode:'print(str(5) + "3")',
+     alt:['8','53','Feilmelding'], svar:1, utdata:'53', dtype:'str',
+     etter:'str(5) gjør tallet 5 om til teksten "5". Tekst settes sammen.'},
+    {id:'e3', type:'gjett', kode:'print(int(5.6))',
+     alt:['5','6','5.6','Feilmelding'], svar:0, utdata:'5', dtype:'int',
+     etter:'int() kutter bort desimalene. Den runder ikke av.'},
+    {id:'e4', type:'forklar',
+     setning:'`int()`, `float()` og `str()` gjør om en verdi til en annen type.',
+     eks:[{kode:'int("5")', res:'5', dtype:'int'},
+          {kode:'float("2.5")', res:'2.5', dtype:'float'},
+          {kode:'str(5)', res:'"5"', dtype:'str'},
+          {kode:'int(5.6)', res:'5', dtype:'int', merk:'int() kutter bort desimalene.'}]},
+
+    {id:'f1', blokk:'G · Input', type:'eksempel',
+     setning:'`input()` stiller brukeren et spørsmål. Svaret lagres i en variabel.',
+     kode:'navn = input("Hva heter du? ")\nprint("Hei,", navn)',
+     oppfordring:'Kjør koden og skriv navnet ditt. Legg merke til kommaet som skiller tekst og variabel i print.'},
+    {id:'f2', type:'gjett', kode:'alder = input("Alder: ")\nprint(alder + 1)', inndata:'16',
+     alt:['17','161','Feilmelding'], svar:2, utdata:'TypeError: can only concatenate str (not "int") to str', dtype:'feil',
+     etter:'Svaret fra input() er teksten "16" – ikke tallet 16.'},
+    {id:'f3', type:'forklar',
+     setning:'`input()` gir alltid tekst. Gjør om med `int()` eller `float()` før du regner.',
+     eks:[{kode:'alder = int(input("Alder: "))\nprint(alder + 1)', inndata:'16', res:'17', dtype:'int'},
+          {kode:'pris = float(input("Pris: "))\nprint(pris * 2)', inndata:'2.5', res:'5.0', dtype:'float'}]},
+
+    {id:'g1', blokk:'Typiske feil', type:'feilfeller', kort:[
+      {kode:'print("2" + 3)', ut:'TypeError', dtype:'feil', setning:'Du kan ikke legge sammen tekst og tall.'},
+      {kode:'print(2,5 * 2)', ut:'2 10', dtype:'int', setning:'Bruk punktum, ikke komma, som desimaltegn.'},
+      {kode:'print(Hei)', ut:"NameError: name 'Hei' is not defined", dtype:'feil', setning:'Tekst må ha anførselstegn. Uten dem tror Python at det er en variabel.'},
+      {kode:'a = input("Tall: ")\nb = input("Tall: ")\nprint(a + b)', inndata:'5 og 5', ut:'55', dtype:'str', setning:'Svar fra input() er tekst. Gjør om med int() før du regner.'},
+      {kode:'alder = int(input("Alder: "))', inndata:'16.5', ut:"ValueError: invalid literal for int()", dtype:'feil', setning:'int() godtar bare hele tall. Bruk float() hvis svaret kan ha desimaler.'},
+      {kode:'pris = float(input("Pris: "))', inndata:'24,50', ut:'ValueError: could not convert string to float', dtype:'feil', setning:'float() forstår punktum, ikke komma.'}
+    ]}
+  ],
+
+  // ---------- DEL 2: oppgaver ----------
+  del2: [
+    {nr:1, tittel:'Hvilken type?', type:'Flervalg', kc:'gjett', tag:'Rask', ide:'Datatyper, komma, omgjøring',
+     fortelling:'Hva slags verdi gir hver linje? Velg type.',
+     deler:[{id:'o1', type:'typevalg', rader:[
+       {kode:'"3" + "4"', svar:'str', res:'"34"'},
+       {kode:'3 + 4', svar:'int', res:'7'},
+       {kode:'2.5 * 2', svar:'float', res:'5.0'},
+       {kode:'int("7") + 1', svar:'int', res:'8'},
+       {kode:'"3" * 2', svar:'str', res:'"33"'},
+       {kode:'float(3)', svar:'float', res:'3.0'},
+       {kode:'"3" + 4', svar:'feil', res:'TypeError'}
+     ]}]},
+
+    {nr:2, tittel:'Hva printes?', type:'Gjett-runde', kc:'gjett', tag:'Rask', ide:'Omgjøring mellom typer',
+     fortelling:'Fire korte runder. Gjett først, kjør etterpå.',
+     deler:[
+      {id:'o2a', type:'gjett', kode:'print(int(5.6))', alt:['5','6','5.6','Feilmelding'], svar:0, utdata:'5', dtype:'int', etter:'int() kutter bort desimalene.'},
+      {id:'o2b', type:'gjett', kode:'print(float("3"))', alt:['3','3.0','"3.0"','Feilmelding'], svar:1, utdata:'3.0', dtype:'float', etter:'Teksten "3" blir desimaltallet 3.0.'},
+      {id:'o2c', type:'gjett', kode:'print(str(2) + str(5))', alt:['7','25','Feilmelding'], svar:1, utdata:'25', dtype:'str', etter:'Begge blir tekst, og tekst settes sammen.'},
+      {id:'o2d', type:'gjett', kode:'print(int("12") * 2)', alt:['24','1212','Feilmelding'], svar:0, utdata:'24', dtype:'int', etter:'"12" blir tallet 12 før Python ganger.'}
+     ]},
+
+    {nr:3, tittel:'Kassa som regnet feil', type:'Finn feilen', kc:'finn', tag:'Rask', ide:'Input, tekst, heltall og desimaltall',
+     fortelling:'Kantina har fått et nytt kasseprogram. En kunde kjøper 3 boller til 49 kr – og får beskjed om å betale 494 949 kr.',
+     deler:[
+      {id:'o3a', type:'kode', tekst:'Kjør koden og skriv 49 som pris. Rett koden så svaret blir 147 kr.',
+       start:'pris = input("Pris per bolle: ")\nantall = 3\ntotal = pris * antall\nprint("Du skal betale", total, "kr")',
+       test:String.raw`
+__a, __r, __e = __prov(["49"])
+__ok = __e is None and "147" in __r
+__msg = "Riktig! Nå blir svaret fra input() gjort om til et tall." if __ok else "Når kunden skriver 49, skal svaret bli 147."`,
+       hint:['Hva slags type gir `input()` alltid?', 'Gjør om svaret med `int(input("Pris per bolle: "))`.'],
+       losning:'pris = int(input("Pris per bolle: "))\nantall = 3\ntotal = pris * antall\nprint("Du skal betale", total, "kr")'},
+      {id:'o3b', type:'kode', tekst:'Neste kunde skriver 24.50 – og programmet krasjer. Rett koden så den virker for både 49 og 24.50.',
+       start:'pris = int(input("Pris per bolle: "))\nantall = 3\ntotal = pris * antall\nprint("Du skal betale", total, "kr")',
+       test:String.raw`
+__a, __r, __e = __prov(["24.50"])
+__b, __r2, __e2 = __prov(["49"])
+__ok = __e is None and "73.5" in __r and __e2 is None and "147" in __r2
+if __ok:
+    __msg = "Riktig! float() godtar både hele tall og desimaltall."
+elif __e == "ValueError":
+    __msg = "Programmet krasjer fortsatt når kunden skriver 24.50."
+else:
+    __msg = "Test med 24.50 (svar 73.5) og 49 (svar 147)."`,
+       hint:['`int()` godtar bare hele tall. Hvilken funksjon godtar desimaltall?'],
+       losning:'pris = float(input("Pris per bolle: "))\nantall = 3\ntotal = pris * antall\nprint("Du skal betale", total, "kr")'},
+      {id:'o3c', type:'flervalg', tekst:'Hva skjer hvis kunden skriver 24,50 (med komma)?', valg:[
+        {t:'Programmet krasjer – float() forstår ikke komma.', rett:true, hvorfor:'Riktig! Python bruker punktum som desimaltegn, også i tekst som skal gjøres om.'},
+        {t:'Svaret blir 73.5.', hvorfor:'Prøv selv i b) – skriv 24,50 og se hva som skjer.'},
+        {t:'Python regner med 24 og 50 hver for seg.', hvorfor:'Det skjer i print(24,50), men ikke når teksten "24,50" skal gjøres om til et tall.'}]}
+     ]},
+
+    {nr:4, tittel:'Alderen i år', type:'Sorter kodelinjene', kc:'sort', tag:'Rask', ide:'Input, omgjøring, utskrift',
+     fortelling:'Programmet skal spørre om navn og fødselsår, og skrive ut hvor gammel personen blir i år. Sett linjene i riktig rekkefølge.',
+     deler:[{id:'o4', type:'sorter',
+       linjer:['dette_aaret = 2026', 'navn = input("Hva heter du? ")', 'aar = int(input("Hvilket år er du født? "))', 'alder = dette_aaret - aar', 'print(navn, "blir", alder, "år i år")'],
+       start:[3, 4, 1, 0, 2],
+       svar:['Ada', '2010'],
+       svarAlt:[['2010', 'Ada']],   // navn og fødselsår kan spørres om i begge rekkefølger
+       test:String.raw`
+__ok = "Ada" in __print and "16" in __print
+__msg = "Riktig rekkefølge! En variabel må få en verdi før den brukes." if __ok else "Programmet kjører, men svaret blir ikke riktig."`}]},
+
+    {nr:5, tittel:'Knekk programmet', type:'Utforsk', kc:'utf', tag:'Rask', ide:'Alle kjerneideer',
+     fortelling:'Hvilke svar tåler programmet – og hvilke får det til å krasje?',
+     deler:[
+      {id:'o5a', type:'knekk', tekst:'Gjett først om programmet virker. Trykk så Prøv. Skriv gjerne hvorfor.',
+       kode:'alder = int(input("Hvor gammel er du? "))\nprint("Om 10 år er du", alder + 10, "år")',
+       prov:['16', '16.5', 'seksten', '16,5']},
+      {id:'o5b', type:'kode', tekst:'Endre programmet så det også virker når brukeren skriver 16.5.',
+       start:'alder = int(input("Hvor gammel er du? "))\nprint("Om 10 år er du", alder + 10, "år")',
+       test:String.raw`
+__a, __r, __e = __prov(["16.5"])
+__b, __r2, __e2 = __prov(["16"])
+__ok = __e is None and "26.5" in __r and __e2 is None
+__msg = "Riktig! Med float() tåler programmet desimaltall." if __ok else "Prøv med 16.5 – svaret skal bli 26.5."`,
+       hint:['Hvilken type passer for et tall med desimaler?'],
+       losning:'alder = float(input("Hvor gammel er du? "))\nprint("Om 10 år er du", alder + 10, "år")'}
+     ]},
+
+    {nr:6, tittel:'Omregneren', type:'Endre → Lag', kc:'endre', tag:'Fordypning', ide:'Input, desimaltall, utskrift',
+     fortelling:'Datamaskinen er god til å regne om mellom enheter.',
+     deler:[
+      {id:'o6a', type:'kode', tekst:'Kjør programmet. Prøv både et heltall og et desimaltall, for eksempel 3 og 2.5.',
+       start:'km = float(input("Antall kilometer: "))\nmeter = km * 1000\nprint(km, "km er", meter, "meter")'},
+      {id:'o6b', type:'kode', tekst:'Lag din egen omregner. Velg selv hva den skal regne om.',
+       ideer:['kroner → euro (velg en kurs)', 'minutter → timer', 'cm → tommer (1 tomme = 2.54 cm)', 'dl → ml', 'timer → sekunder'],
+       start:'km = float(input("Antall kilometer: "))\nmeter = km * 1000\nprint(km, "km er", meter, "meter")',
+       test:String.raw`
+import re
+__a, __r, __e = __prov(["10"] * 10)
+__b, __r2, __e2 = __prov(["2.5"] * 10)
+__krav = [
+  ("Bruker input()", "input(" in __kode),
+  ("Gjør om svaret til et tall", "float(" in __kode or "int(" in __kode),
+  ("Din egen omregning (ikke km til meter)", "1000" not in __kode),
+  ("Virker når brukeren skriver et heltall", __e is None),
+  ("Virker når brukeren skriver et desimaltall", __e2 is None),
+  ("Svaret skrives ut med forklarende tekst", re.search(r"[A-Za-zÆØÅæøå]{2}", __r) is not None and re.search(r"\d", __r) is not None),
+]
+__ok = all(b for a, b in __krav)
+__msg = "Omregneren din virker!" if __ok else "Nesten – sjekk kravene:"`,
+       hint:['Bytt ut navnene og tallet 1000. Eksempel: `timer = minutter / 60`'] }
+     ]},
+
+    {nr:7, tittel:'Handlekurven', type:'Lag, styrt', kc:'lag', tag:'Fordypning', ide:'Alle kjerneideer',
+     fortelling:'Lag et kasseprogram som spør om varer, priser og antall, og skriver ut en kvittering.',
+     deler:[{id:'o7', type:'kode',
+       tekst:'Krav: minst to varer med pris og antall · totalsum regnet ut av programmet · kvittering med forklarende tekst · en ramme eller strek. Valgfritt: del regningen på flere personer.',
+       start:'# Vare 1\nvare1 = input("Vare: ")\npris1 = float(input("Pris: "))\nantall1 = int(input("Antall: "))\n\n# Vare 2\n\n\n# Utregning\n\n\n# Kvittering\nprint("=" * 30)\n',
+       test:String.raw`
+import re
+__l = __print.splitlines()
+__krav = [
+  ("Minst to varer med pris og antall (minst 4 input())", __kode.count("input(") >= 4),
+  ("Gjør om pris og antall til tall", "float(" in __kode or "int(" in __kode),
+  ("Totalsum regnet ut av programmet", re.search(r"=\s*[^\n#]*\w\s*\*\s*\w", __kode) is not None),
+  ("Kvittering med tekst og tall", any(re.search(r"[A-Za-zÆØÅæøå]{3}", x) and re.search(r"\d", x) for x in __l)),
+  ("En ramme eller strek", any(re.search(r"(.)\1{9,}", x) for x in __l)),
+]
+__ok = all(b for a, b in __krav)
+__msg = "Kvitteringen oppfyller alle kravene!" if __ok else "Nesten – sjekk kravene:"`,
+       hint:['Kopier blokken for vare 1 og bytt 1 med 2.',
+             'Utregning: `total = pris1 * antall1 + pris2 * antall2`',
+             'Får du mange desimaler? `round(total, 2)` runder av til to desimaler.'],
+       losning:'# Vare 1\nvare1 = input("Vare: ")\npris1 = float(input("Pris: "))\nantall1 = int(input("Antall: "))\n\n# Vare 2\nvare2 = input("Vare: ")\npris2 = float(input("Pris: "))\nantall2 = int(input("Antall: "))\n\n# Utregning\ntotal = pris1 * antall1 + pris2 * antall2\n\n# Kvittering\nprint("=" * 30)\nprint(antall1, vare1, "à", pris1, "kr")\nprint(antall2, vare2, "à", pris2, "kr")\nprint("-" * 30)\nprint("Totalt:", total, "kr")\nprint("=" * 30)'}]},
+
+    {nr:8, tittel:'Mattekalkulatoren', type:'Lag, åpen', kc:'lag', tag:'Fordypning', ide:'Alle kjerneideer + matematikk',
+     fortelling:'Lag et program som løser et matematisk problem for brukeren.',
+     deler:[{id:'o8', type:'kode',
+       tekst:'Eksempelet regner ut arealet av et rektangel. Lag et program for et annet problem.',
+       ideer:['areal av en sirkel', 'Pythagoras', 'ny pris etter rabatt', 'fart = strekning / tid', 'gjennomsnitt av tre tall'],
+       start:'# Eksempel: arealet av et rektangel\nlengde = float(input("Lengde (cm): "))\nbredde = float(input("Bredde (cm): "))\nareal = lengde * bredde\nprint("Arealet er", areal, "cm²")',
+       test:String.raw`
+import re
+__a, __r, __e = __prov(["3"] * 10)
+__b, __r2, __e2 = __prov(["2.5"] * 10)
+__krav = [
+  ("Et annet problem enn rektangelet", "lengde * bredde" not in __kode),
+  ("Bruker input() og gjør om til tall", "input(" in __kode and ("float(" in __kode or "int(" in __kode)),
+  ("Virker når brukeren skriver heltall", __e is None),
+  ("Virker når brukeren skriver desimaltall", __e2 is None),
+  ("Svaret skrives ut med forklarende tekst", re.search(r"[A-Za-zÆØÅæøå]{2}", __r) is not None and re.search(r"\d", __r) is not None),
+]
+__ok = all(b for a, b in __krav)
+__msg = "Kalkulatoren din virker!" if __ok else "Nesten – sjekk kravene:"`,
+       hint:['Sirkel: `areal = 3.14 * r * r`', 'Pythagoras: `c = (a * a + b * b) ** 0.5` – `** 0.5` betyr kvadratrot.', 'Rabatt: `ny_pris = pris * (1 - prosent / 100)`']}]},
+
+    {nr:9, tittel:'Lur en medelev', type:'Lag, helt åpen', kc:'lag', tag:'Fordypning', ide:'Alle kjerneideer',
+     fortelling:'Lag ditt eget gjettekort med et overraskende svar. Bruk gjerne typer, komma eller input. Vis det fram – medeleven gjetter før koden kjøres.',
+     deler:[{id:'o9', type:'lagkort'}]}
+  ]
+};
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+
+<!-- ============================================================
+     MOTOR – felles for alle kapitler (kan flyttes til motor/*.js)
+     ============================================================ -->
+<script>
+{
+const KAP = KAPITTEL1;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const TYPENAVN = {str:'tekst (str)', int:'heltall (int)', float:'desimaltall (float)', feil:'feilmelding'};
+
+/* ---------- Fremdrift (localStorage) ---------- */
+const LS = 'programmering-kap1-v2';
+let state = {done:{}, maal:{}, drafts:{}, lag:null, visAlle:false};
+try { const s = JSON.parse(localStorage.getItem(LS)); if (s && s.done) state = Object.assign(state, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} };
+
+/* ---------- Fargekoding av kode ---------- */
+function hl(code) {
+  const re = /("[^"\n]*"?|'[^'\n]*'?)|(#[^\n]*)|(\b\d+\.\d*|\.\d+\b)|(\b\d+\b)|\b(print|int|round|float|str|input|type)\b|\b(and|or|not|if|elif|else|for|in|while|def|return|True|False|None)\b/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    const cls = m[1] ? 's' : m[2] ? 'c' : m[3] ? 'f' : m[4] ? 'i' : m[5] ? 'fn' : 'kw';
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(code.slice(last));
+}
+// Tekst med `kode` i backticks: koden fargelegges
+const fmt = s => String(s).split('`').map((d, i) => i % 2 ? `<code>${hl(d)}</code>` : esc(d)).join('');
+const terminal = (ut, dtype, lapp) => `<div class="terminal t-${dtype}"><pre>${esc(ut)}</pre><span class="lapp">${esc(lapp || TYPENAVN[dtype] || '')}</span></div>`;
+const inndataLapp = v => `<div class="inndatalapp">Brukeren skriver <code>${esc(v)}</code></div>`;
+
+/* ---------- Python i Web Worker (Pyodide) ---------- */
+const PY = (() => {
+  const setup = $('#py-setup').textContent;
+  const src = `importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");
+let py = null, klar = null;
+onmessage = async (e) => {
+  const d = e.data;
+  if (d.type === 'init') {
+    klar = (async () => { py = await loadPyodide({indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"}); py.runPython(d.setup); postMessage({type:'ready'}); })()
+      .catch(err => postMessage({type:'fail', msg:String(err)}));
+    return;
+  }
+  if (d.type === 'run') {
+    await klar;
+    try {
+      py.globals.set('__k', d.kode); py.globals.set('__t', d.test || ''); py.globals.set('__s', d.svar || '[]');
+      const r = py.runPython('__run(__k, __t, __s)');
+      postMessage(Object.assign({type:'result', id:d.id}, JSON.parse(r)));
+    } catch (err) { postMessage({type:'result', id:d.id, out:'', err:['InternFeil', String(err), null]}); }
+  }
+};`;
+  const url = URL.createObjectURL(new Blob([src], {type:'text/javascript'}));
+  let w, klar = false, naa = null, ko = [], nesteId = 1, timer = null;
+  const lyttere = new Set();
+  const status = s => { klar = s === 'klar'; lyttere.forEach(f => f(s)); };
+  function start() {
+    try { w = new Worker(url); } catch (e) { status('feil'); return; }
+    status('laster');
+    w.onmessage = e => {
+      const d = e.data;
+      if (d.type === 'ready') { status('klar'); pump(); }
+      else if (d.type === 'fail') status('feil');
+      else if (d.type === 'result' && naa && d.id === naa.id) { clearTimeout(timer); const c = naa; naa = null; c.resolve(d); pump(); }
+    };
+    w.onerror = () => status('feil');
+    w.postMessage({type:'init', setup});
+  }
+  function pump() {
+    if (naa || !ko.length || !klar) return;
+    naa = ko.shift();
+    naa.onStart && naa.onStart();
+    w.postMessage({type:'run', id:naa.id, kode:naa.kode, test:naa.test, svar:JSON.stringify(naa.svar || [])});
+    timer = setTimeout(() => stopp('Tidsgrense'), 5000);
+  }
+  function stopp(grunn) {
+    if (!naa) return;
+    clearTimeout(timer); const c = naa; naa = null;
+    w.terminate();
+    c.resolve({out:'', err:[grunn, '', null], stoppet:true});
+    start();
+  }
+  start();
+  return {
+    run: (kode, test, svar, onStart) => new Promise(resolve => { ko.push({id:nesteId++, kode, test, svar, resolve, onStart}); pump(); }),
+    stopp: () => stopp('Stoppet'),
+    onStatus: f => lyttere.add(f),
+    get klar() { return klar; }
+  };
+})();
+PY.onStatus(s => {
+  const p = $('#pystatus');
+  p.className = 'pystatus ' + (s === 'klar' ? 'klar' : s === 'feil' ? 'feil' : '');
+  p.textContent = s === 'klar' ? 'Python: Klar!' : s === 'feil' ? 'Python kunne ikke lastes' : 'Python lastes …';
+});
+
+/* ---------- Feilmeldinger på norsk ---------- */
+const FEIL = {
+  SyntaxError: 'Python forstår ikke denne linjen. Har du husket parenteser og anførselstegn?',
+  IndentationError: 'Linjen har feil innrykk. Fjern mellomrom først på linjen.',
+  NameError: 'Python kjenner ikke dette navnet. Er det stavet likt overalt? Tekst må ha anførselstegn.',
+  TypeError: 'Du blander datatyper, for eksempel tekst og tall.',
+  ZeroDivisionError: 'Du kan ikke dele på null.',
+  ValueError: 'Teksten kan ikke gjøres om til et tall av denne typen.',
+  Tidsgrense: 'Programmet brukte mer enn 5 sekunder og ble stoppet.',
+  Stoppet: 'Du stoppet programmet.'
+};
+function norskFeil(navn, melding) {
+  melding = melding || '';
+  if (navn === 'ValueError' && /int\(\)/.test(melding)) return 'int() kan bare gjøre om tekst som er et helt tall. Er det et desimaltall eller et ord?';
+  if (navn === 'ValueError' && /to float/.test(melding)) return 'float() forstår ikke denne teksten. Har du brukt komma i stedet for punktum, eller skrevet et ord?';
+  if (navn === 'TypeError' && /concatenate str/.test(melding)) return 'Du kan ikke legge sammen tekst og tall. Husk at input() alltid gir tekst.';
+  if (navn === 'TypeError' && /multiply sequence/.test(melding)) return 'Du ganger tekst med tekst. Husk at input() alltid gir tekst.';
+  return FEIL[navn] || 'Noe gikk galt.';
+}
+function feilHtml([navn, melding, linje], overstyr) {
+  const norsk = overstyr || norskFeil(navn, melding);
+  if (navn === 'Tidsgrense' || navn === 'Stoppet') return `<div class="feilboks"><b>Stoppet</b><p>${esc(norsk)}</p></div>`;
+  return `<div class="feilboks"><b>Feil${linje ? ' på linje ' + linje : ''}</b><p>${esc(norsk)}</p><code>${esc(navn + (melding ? ': ' + melding : ''))}</code></div>`;
+}
+function sjekkHtml(r) {
+  if (r.ok == null) return '';
+  let h = `<div class="sjekk ${r.ok ? 'ja' : 'nei'}">${r.ok ? '✓ ' : ''}${esc(r.msg || (r.ok ? 'Riktig!' : 'Ikke helt ennå.'))}`;
+  if (r.krav) h += '<ul>' + r.krav.map(([t, o]) => `<li class="${o ? 'ok' : ''}">${esc(t)}</li>`).join('') + '</ul>';
+  return h + '</div>';
+}
+// Konsoll: viser utskrift; svarene brukeren skrev farges grønt
+function konsollHtml(out, svar) {
+  const linjer = String(out || '').split('\n');
+  let si = 0;
+  const html = linjer.map(l => {
+    if (si < svar.length && l.endsWith(svar[si]) ) { const s = svar[si++]; return esc(l.slice(0, l.length - s.length)) + `<span class="svar">${esc(s)}</span>`; }
+    return esc(l);
+  }).join('\n');
+  return html;
+}
+
+/* ---------- Kodeeditor ---------- */
+// Farger desimaltall oransje. Tilstandsløst overlegg (krav i CodeMirror 5).
+const floatOverlay = {
+  token(stream) {
+    if (stream.match(/^"[^"]*"?/) || stream.match(/^'[^']*'?/)) return null;
+    if (stream.peek() === '#') { stream.skipToEnd(); return null; }
+    if (stream.match(/^\d+\.\d*/)) return 'flyt';
+    if (stream.match(/^\w+/)) return null;
+    stream.next(); return null;
+  }
+};
+function lagEditor(host, opt) {
+  // opt: {id, start, test, hint[], losning, onOk()}
+  host.innerHTML = `<div class="ed"><textarea spellcheck="false" aria-label="Kodeeditor"></textarea></div>
+    <div class="knapper"><button class="kjor">▶ Kjør</button><button class="stopp" hidden>■ Stopp</button><button class="sek tilb">↺ Tilbakestill</button>${opt.hint && opt.hint.length ? '<button class="sek hintb">Vis hint</button>' : ''}<button class="sek losb" hidden>Vis løsningsforslag</button></div>
+    <div class="hintboks" hidden></div><div class="utfelt" hidden></div>`;
+  const ta = $('textarea', host);
+  ta.value = state.drafts[opt.id] ?? opt.start;
+  ta.rows = Math.max(4, ta.value.split('\n').length + 1);
+  let cm = null, feilLinje = null, forsok = 0, hintNr = 0, svar = [];
+  if (window.CodeMirror) {
+    try {
+      cm = CodeMirror.fromTextArea(ta, {mode:'python', lineNumbers:true, indentUnit:4, tabSize:4, viewportMargin:Infinity,
+        extraKeys:{'Ctrl-Enter': () => kjor(), 'Cmd-Enter': () => kjor(), Tab: c => c.replaceSelection('    ')}});
+      try { cm.addOverlay(floatOverlay); } catch (e) { console.warn('Fargelegging av desimaltall slått av:', e); }
+    } catch (e) {
+      console.warn('CodeMirror feilet, bruker enkel editor:', e);
+      if (cm) { try { cm.toTextArea(); } catch (_) {} }
+      cm = null;
+    }
+  }
+  if (!cm) ta.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') kjor(); });
+  const get = () => cm ? cm.getValue() : ta.value;
+  const set = v => cm ? cm.setValue(v) : (ta.value = v);
+  let lagreT;
+  const endret = () => { if (feilLinje != null && cm) { cm.removeLineClass(feilLinje, 'background', 'feil-linje'); feilLinje = null; }
+    clearTimeout(lagreT); lagreT = setTimeout(() => { state.drafts[opt.id] = get(); save(); }, 400); };
+  cm ? cm.on('change', endret) : ta.addEventListener('input', endret);
+
+  const ut = $('.utfelt', host), kjorB = $('.kjor', host), stoppB = $('.stopp', host), losB = $('.losb', host), hb = $('.hintboks', host);
+  async function kjor(fortsett) {
+    if (fortsett !== true) { svar = []; forsok++; endret(); }
+    ut.hidden = false;
+    const vent = `<div class="tittel">Utdata</div><div class="konsoll"><pre>${PY.klar ? 'Kjører …' : 'Venter på Python …'}</pre></div>`;
+    if (fortsett !== true) ut.innerHTML = vent;
+    kjorB.disabled = true; stoppB.hidden = false;
+    const r = await PY.run(get(), opt.test, svar);
+    kjorB.disabled = false; stoppB.hidden = true;
+    let h = `<div class="tittel">Utdata</div><div class="konsoll">`;
+    if (r.trenger != null) {
+      const out = r.out.slice(0, r.out.length - r.trenger.length);
+      h += `<pre>${konsollHtml(out, svar)}</pre><form class="innrad"><label for="inn-${esc(opt.id)}">${esc(r.trenger)}</label><input id="inn-${esc(opt.id)}" autocomplete="off"><button>Enter ↵</button></form><div class="innhint">Programmet venter på svaret ditt.</div></div>`;
+      ut.innerHTML = h;
+      const f = $('form', ut), inp = $('input', ut);
+      f.onsubmit = e => { e.preventDefault(); svar.push(inp.value); kjor(true); };
+      inp.focus({preventScroll:true});
+      return;
+    }
+    h += `<pre>${konsollHtml(r.out, svar) || '<span class="c">(ingen utskrift)</span>'}</pre></div>`;
+    if (r.err) {
+      h += feilHtml(r.err);
+      if (cm && r.err[2]) { feilLinje = r.err[2] - 1; cm.addLineClass(feilLinje, 'background', 'feil-linje'); }
+    }
+    h += sjekkHtml(r);
+    ut.innerHTML = h;
+    if (r.ok || (!opt.test && !r.err && !r.stoppet)) opt.onOk && opt.onOk();
+    if (opt.losning && (r.ok || forsok >= 3)) losB.hidden = false;
+  }
+  kjorB.onclick = () => kjor();
+  stoppB.onclick = () => PY.stopp();
+  $('.tilb', host).onclick = () => { set(opt.start); delete state.drafts[opt.id]; save(); ut.hidden = true; };
+  const hintB = $('.hintb', host);
+  if (hintB) hintB.onclick = () => {
+    hb.hidden = false;
+    hb.insertAdjacentHTML('beforeend', `<p><b>Hint ${hintNr + 1}:</b> ${fmt(opt.hint[hintNr])}</p>`);
+    hintNr++;
+    if (hintNr >= opt.hint.length) { hintB.hidden = true; if (opt.losning) losB.hidden = false; }
+  };
+  losB.onclick = () => { hb.hidden = false; hb.insertAdjacentHTML('beforeend', `<p><b>Løsningsforslag:</b></p><pre>${hl(opt.losning)}</pre>`); losB.hidden = true; };
+  return {refresh: () => cm && cm.refresh(), get};
+}
+
+/* ---------- Kort i del 1 ---------- */
+const kortTopp = (type, navn, tema) => `<div class="kort-topp"><span class="ktype k-${type}">${navn}</span>${tema ? `<span class="tema">${esc(tema)}</span>` : ''}</div>`;
+function nesteKnapp(tekst, onNeste) {
+  const b = el('button', 'neste', tekst || 'Neste →');
+  b.onclick = () => { b.remove(); onNeste && onNeste(); };
+  return b;
+}
+
+function kortGjett(c, {onNeste, iOppgave} = {}) {
+  const k = el('div', 'kort');
+  k.innerHTML = (iOppgave ? '' : kortTopp('gjett', 'Gjett') + '<p class="spm">Hva svarer Python?</p>') +
+    `<pre class="kode stor">${hl(c.kode)}</pre>${c.inndata ? inndataLapp(c.inndata) : ''}
+    <div class="alts">${c.alt.map((a, i) => `<button class="alt" data-i="${i}">${esc(a)}</button>`).join('')}</div>
+    <div class="rad"><button class="kjor" disabled>▶ Kjør</button><span class="vent">Velg et svar først</span></div>
+    <div class="resultat" hidden></div>`;
+  const alts = [...k.querySelectorAll('.alt')], kjorB = $('.kjor', k), vent = $('.vent', k);
+  let valgt = null;
+  alts.forEach(b => b.onclick = () => { valgt = +b.dataset.i; alts.forEach(x => x.classList.toggle('valgt', x === b)); kjorB.disabled = false; vent.textContent = 'Trykk Kjør for å se svaret'; });
+  function avslor(v) {
+    alts.forEach((b, i) => { b.disabled = true; b.classList.remove('valgt'); if (i === c.svar) b.classList.add('rett'); else if (i === v) b.classList.add('galt'); });
+    const rad = $('.rad', k); if (rad) rad.remove();
+    const r = $('.resultat', k); r.hidden = false;
+    const rett = v === c.svar;
+    r.innerHTML = `<div style="font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px">Python svarer:</div>${terminal(c.utdata, c.dtype, c.lapp)}
+      <p class="dom ${rett ? 'ja' : 'nei'}">${rett ? 'Riktig!' : 'Ikke helt – se hva Python svarte.'}</p>
+      <p class="etter">${fmt(c.etter)}</p>`;
+    if (onNeste) r.append(nesteKnapp(null, onNeste));
+  }
+  kjorB.onclick = () => {
+    kjorB.disabled = true; kjorB.textContent = 'Kjører …';
+    setTimeout(() => { state.done[c.id] = {valg: valgt}; save(); oppdaterFremdrift(); avslor(valgt); k.dispatchEvent(new CustomEvent('ferdig')); }, 350);
+  };
+  if (state.done[c.id]) avslor(state.done[c.id].valg ?? c.svar);
+  return k;
+}
+
+function eksRad(e) {
+  return `<div class="eksrad"><div><pre class="kode">${hl(e.kode)}</pre>${e.inndata ? `<div style="margin-top:8px">${inndataLapp(e.inndata)}</div>` : ''}</div><span class="pil">→</span><span class="chip t-${e.dtype}">${esc(e.res)}</span>${e.merk ? `<div class="merk">${fmt(e.merk)}</div>` : ''}</div>`;
+}
+
+function kortForklar(c, {onNeste}) {
+  const k = el('div', 'kort bg-forkl');
+  let h = kortTopp('forkl', 'Forklaring') + `<p class="setning">${fmt(c.setning)}</p>`;
+  if (c.visTyper) h += `<div class="typer">
+      <div class="typekort str"><h3>tekst (str)</h3><div class="ex"><code>"hei"</code><code>"2"</code></div></div>
+      <div class="typekort int"><h3>heltall (int)</h3><div class="ex"><code>2</code><code>17</code></div></div>
+      <div class="typekort float"><h3>desimaltall (float)</h3><div class="ex"><code>2.5</code><code>3.0</code></div></div></div>`;
+  if (c.definer) { const d = c.definer; h += `<div class="definer"><div class="def-kode"><span>${esc(d.navn)}</span><span class="lik">=</span><span class="${d.dtype === 'str' ? 's' : d.dtype === 'float' ? 'f' : 'i'}">${esc(d.verdi)}</span></div>
+      <div class="def-lapper"><div><b>Venstre side</b>navnet</div><div><b>Høyre side</b>verdien</div></div>
+      <div class="def-pil">${fmt(d.tekst)}</div></div>`; }
+  if (c.eks) h += c.eks.map(eksRad).join('');
+  if (c.sammenlign) h += `<div class="sammenlign">${c.sammenlign.map(s => `<div><b>${esc(s.tekst)}</b><code>${esc(s.verdi)}</code></div>`).join('')}</div>`;
+  if (c.fotnote) h += `<p class="fotnote">${fmt(c.fotnote)}</p>`;
+  k.innerHTML = h;
+  if (onNeste) k.append(nesteKnapp('Skjønner! →', onNeste));
+  return k;
+}
+
+function kortVariabel(c, {onNeste}) {
+  const k = el('div', 'kort bg-forkl');
+  k.innerHTML = kortTopp('forkl', 'Forklaring', 'Modell') + `<p class="setning">${fmt(c.setning)}</p>
+    <div class="varlek">
+      <div><div class="varkode">${c.linjer.map(l => `<div>${hl(l)}</div>`).join('')}</div>
+        <p class="trinntekst">Trykk «Neste trinn» for å kjøre koden linje for linje.</p>
+        <div class="rad"><button class="sek tilbakeb" disabled>◀ Tilbake</button><button class="prim nesteb">Neste trinn ▶</button></div></div>
+      <div class="boksscene">
+        <div class="varboks vb-tom"><span class="navnelapp">pris</span><span class="innhold"></span></div>
+        <div class="varut"><div class="tittel">Utskrift</div><pre></pre></div>
+      </div>
+    </div><p class="fotnote">${fmt(c.fotnote)}</p>`;
+  const linjer = [...k.querySelectorAll('.varkode div')], boks = $('.varboks', k), inn = $('.innhold', boks), utp = $('.varut pre', k),
+        tekst = $('.trinntekst', k), nesteB = $('.nesteb', k), tilbB = $('.tilbakeb', k);
+  let trinn = -1, nesteVist = false;
+  function vis(n, anim) {
+    trinn = n;
+    linjer.forEach((l, i) => { l.classList.toggle('naa', n >= 0 && i === c.trinn[n].linje); l.classList.toggle('ferdig', n >= 0 && i < c.trinn[n].linje); });
+    const t = c.trinn[n];
+    const forrige = n > 0 ? c.trinn[n - 1].verdi : null;
+    boks.className = 'varboks ' + (t ? 'vb-' + t.t : 'vb-tom');
+    inn.textContent = t ? t.verdi : '';
+    if (anim && t && t.verdi !== forrige) { inn.classList.remove('slipp'); void inn.offsetWidth; inn.classList.add('slipp'); }
+    if (anim && t && t.hent) { boks.classList.remove('hent'); void boks.offsetWidth; boks.classList.add('hent'); }
+    utp.textContent = c.trinn.slice(0, n + 1).filter(x => x.ut).map(x => x.ut).join('\n');
+    utp.className = '';
+    utp.style.color = t && t.ut ? `var(--${t.t})` : '';
+    tekst.innerHTML = t ? fmt(t.tekst) : 'Trykk «Neste trinn» for å kjøre koden linje for linje.';
+    tilbB.disabled = n < 0;
+    nesteB.disabled = n >= c.trinn.length - 1;
+    if (n >= c.trinn.length - 1 && onNeste && !nesteVist) { nesteVist = true; k.append(nesteKnapp('Skjønner! →', onNeste)); }
+  }
+  nesteB.onclick = () => vis(trinn + 1, true);
+  tilbB.onclick = () => vis(trinn - 1, false);
+  if (state.done[c.id]) vis(c.trinn.length - 1, false);
+  return k;
+}
+
+function kortEksempel(c, {onNeste}) {
+  const k = el('div', 'kort bg-eks');
+  k.innerHTML = kortTopp('eks', 'Eksempel') + `<p class="setning">${fmt(c.setning)}</p><div class="edhost"></div><p class="vent" style="margin:6px 0 14px">${fmt(c.oppfordring || '')}</p>`;
+  const api = lagEditor($('.edhost', k), {id:'d1-' + c.id, start:c.kode});
+  k._refresh = api.refresh;   // CodeMirror må tegnes på nytt når kortet er satt inn på siden
+  if (onNeste) k.append(nesteKnapp('Videre →', onNeste));
+  return k;
+}
+
+function kortFeilfeller(c, {onNeste}) {
+  const k = el('div', 'kort bg-feil');
+  k.innerHTML = kortTopp('feilf', 'Typiske feil') + `<div class="feilgrid">${c.kort.map(f =>
+    `<div class="feilkort"><pre class="kode">${hl(f.kode)}</pre>${f.inndata ? inndataLapp(f.inndata) : ''}${terminal(f.ut, f.dtype)}<p>${fmt(f.setning)}</p></div>`).join('')}</div>`;
+  if (onNeste) k.append(nesteKnapp('Ferdig med del 1 ✓', onNeste));
+  return k;
+}
+
+const KORT = {gjett:kortGjett, forklar:kortForklar, variabel:kortVariabel, eksempel:kortEksempel, feilfeller:kortFeilfeller};
+
+let vist = 0;
+function utvidDel1(scrollTil) {
+  const host = $('#del1');
+  const skalScrolle = scrollTil;
+  while (vist < KAP.del1.length) {
+    const c = KAP.del1[vist];
+    const ferdig = !!state.done[c.id];
+    const erSiste = vist === KAP.del1.length - 1;
+    const onNeste = () => { if (!state.done[c.id]) { state.done[c.id] = true; save(); oppdaterFremdrift(); } utvidDel1(true); };
+    const k = KORT[c.type](c, {onNeste: ferdig && !erSiste ? null : onNeste});
+    k.id = 'kort-' + c.id;
+    let mål = k;
+    if (c.blokk) {
+      const [bokstav, navn] = c.blokk.includes(' · ') ? c.blokk.split(' · ') : [null, c.blokk];
+      const b = el('div', 'blokk', `${bokstav ? `<span class="bokstav">${esc(bokstav)}</span>` : ''}<h3>${esc(navn)}</h3>`);
+      host.append(b); mål = b;
+    }
+    host.append(k);
+    if (k._refresh) requestAnimationFrame(k._refresh);
+    vist++;
+    if (scrollTil) { const m = mål; requestAnimationFrame(() => m.scrollIntoView({behavior:'smooth', block:'start'})); scrollTil = false; }
+    if (!ferdig && !state.visAlle) break;
+  }
+  const alleFerdig = KAP.del1.every(c => state.done[c.id]);
+  $('#del1-slutt').hidden = !alleFerdig;
+  if (alleFerdig && skalScrolle && scrollTil) $('#del1-slutt').scrollIntoView({behavior:'smooth', block:'center'});
+}
+$('#visalle').onclick = () => {
+  state.visAlle = !state.visAlle; save();
+  $('#del1').innerHTML = ''; vist = 0; utvidDel1(false);
+  $('#visalle').textContent = state.visAlle ? 'Lærer: vis ett og ett kort' : 'Lærer: vis alle kort';
+};
+if (state.visAlle) $('#visalle').textContent = 'Lærer: vis ett og ett kort';
+
+/* ---------- Del 2: oppgavetyper ---------- */
+function delTypevalg(d, ferdig) {
+  const w = el('div', 'typetab');
+  const VALG = [['str', 'tekst'], ['int', 'heltall'], ['float', 'desimaltall'], ['feil', 'feilmelding']];
+  const løst = new Set(state.done[d.id] ? d.rader.map((_, i) => i) : (state.drafts[d.id] || []));
+  d.rader.forEach((r, i) => {
+    const rad = el('div', 'typerad');
+    rad.innerHTML = `<pre class="kode">${hl(r.kode)}</pre><div class="typeknapper">${VALG.map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('')}<span class="res"></span></div>`;
+    const knapper = [...rad.querySelectorAll('button')], res = $('.res', rad);
+    const vis = () => {
+      knapper.forEach(b => { b.disabled = true; if (b.dataset.k === r.svar) { b.classList.add('rett'); b.style.setProperty('--tc', `var(--${r.svar === 'feil' ? 'err' : r.svar})`); } });
+      res.innerHTML = `<span class="chip t-${r.svar}" style="font-size:16px">${esc(r.res)}</span>`;
+    };
+    knapper.forEach(b => b.onclick = () => {
+      if (b.dataset.k === r.svar) {
+        vis(); løst.add(i); state.drafts[d.id] = [...løst]; save();
+        if (løst.size === d.rader.length) ferdig();
+      } else { b.classList.remove('galt'); void b.offsetWidth; b.classList.add('galt'); }
+    });
+    if (løst.has(i)) vis();
+    w.append(rad);
+  });
+  return w;
+}
+
+function delFlervalg(d, ferdig) {
+  const w = el('div');
+  w.innerHTML = `<div class="flervalg">${d.valg.map((v, i) => `<button data-i="${i}">${esc(v.t)}</button>`).join('')}</div><p class="fv-svar"></p>`;
+  const kn = [...w.querySelectorAll('button')], svar = $('.fv-svar', w);
+  const velg = i => {
+    const v = d.valg[i];
+    kn[i].classList.add(v.rett ? 'rett' : 'galt');
+    svar.innerHTML = fmt(v.hvorfor + (v.rett ? '' : ' Prøv igjen.'));
+    svar.style.color = v.rett ? 'var(--str)' : 'var(--err)';
+    if (v.rett) { kn.forEach(b => b.disabled = true); ferdig(); }
+  };
+  kn.forEach((b, i) => b.onclick = () => velg(i));
+  if (state.done[d.id]) velg(d.valg.findIndex(v => v.rett));
+  return w;
+}
+
+function delKode(d, ferdig) {
+  const w = el('div');
+  if (d.ideer) w.append(el('div', 'ideer', d.ideer.map(x => `<span>${esc(x)}</span>`).join('')));
+  const host = el('div'); w.append(host);
+  const api = lagEditor(host, {id:d.id, start:d.start, test:d.test, hint:d.hint, losning:d.losning, onOk:ferdig});
+  w._refresh = api.refresh;
+  return w;
+}
+
+function delGjett(d, ferdig) {
+  const k = kortGjett(d, {iOppgave:true});
+  k.addEventListener('ferdig', ferdig);
+  return k;
+}
+
+function delSorter(d, ferdig) {
+  const w = el('div');
+  let rekke = (state.drafts[d.id] || d.start).slice();
+  w.innerHTML = `<ol class="sorter" aria-label="Kodelinjer"></ol><div class="knapper"><button class="kjor sjekkb">▶ Sjekk og kjør</button></div><div class="utfelt" hidden></div>`;
+  const ol = $('.sorter', w), ut = $('.utfelt', w);
+  function tegn() {
+    ol.innerHTML = rekke.map((li, pos) => `<li draggable="true" data-pos="${pos}"><span class="grip" aria-hidden="true">⋮⋮</span><pre class="kode">${hl(d.linjer[li])}</pre><span class="pk"><button data-flytt="-1" aria-label="Flytt opp" ${pos === 0 ? 'disabled' : ''}>↑</button><button data-flytt="1" aria-label="Flytt ned" ${pos === rekke.length - 1 ? 'disabled' : ''}>↓</button></span></li>`).join('');
+  }
+  function flytt(fra, til) { if (til < 0 || til >= rekke.length || fra === til) return; const [x] = rekke.splice(fra, 1); rekke.splice(til, 0, x); state.drafts[d.id] = rekke; save(); tegn(); }
+  ol.addEventListener('click', e => { const b = e.target.closest('button[data-flytt]'); if (!b) return; const pos = +b.closest('li').dataset.pos; flytt(pos, pos + +b.dataset.flytt); });
+  let fra = null;
+  ol.addEventListener('dragstart', e => { const li = e.target.closest('li'); if (!li) return; fra = +li.dataset.pos; li.classList.add('drar'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'linje'); });
+  ol.addEventListener('dragover', e => e.preventDefault());
+  ol.addEventListener('drop', e => { e.preventDefault(); const li = e.target.closest('li'); if (li && fra != null) flytt(fra, +li.dataset.pos); fra = null; });
+  ol.addEventListener('dragend', () => { fra = null; ol.querySelectorAll('.drar').forEach(x => x.classList.remove('drar')); });
+  tegn();
+  $('.sjekkb', w).onclick = async () => {
+    const kode = rekke.map(i => d.linjer[i]).join('\n');
+    ut.hidden = false; ut.innerHTML = `<div class="konsoll"><pre>${PY.klar ? 'Kjører …' : 'Venter på Python …'}</pre></div>`;
+    let r, brukt;
+    for (const sv of [d.svar, ...(d.svarAlt || [])]) { brukt = sv; r = await PY.run(kode, d.test, sv); if (!r.err || r.err[0] !== 'ValueError') break; }
+    let h = `<div class="tittel">Utdata – brukeren skriver ${brukt.map(esc).join(' og ')}</div><div class="konsoll"><pre>${konsollHtml(r.out, brukt)}</pre></div>`;
+    if (r.err) h += feilHtml(r.err, r.err[0] === 'NameError' ? 'En variabel brukes før den har fått en verdi. Prøv en annen rekkefølge.' : null);
+    h += sjekkHtml(r);
+    ut.innerHTML = h;
+    if (r.ok) ferdig();
+  };
+  return w;
+}
+
+function delKnekk(d, ferdig) {
+  const w = el('div');
+  const lagret = state.drafts[d.id] || {};
+  const rader = [...d.prov, null];
+  w.innerHTML = `<pre class="kode">${hl(d.kode)}</pre><div class="knekk">${rader.map((p, i) => `
+    <div class="knekkrad" data-i="${i}">
+      <div class="inn"><span class="lab">${p == null ? 'Ditt eget forsøk' : 'Brukeren skriver'}</span>${p == null ? `<input class="egen" aria-label="Ditt eget forsøk" placeholder="Skriv noe" value="${esc(lagret.egen || '')}">` : `<code>${esc(p)}</code>`}</div>
+      <div class="gj"><span class="lab" style="width:100%">Gjett</span><button data-g="ok">Virker</button><button data-g="feil">Feilmelding</button></div>
+      <div><button class="prim provb" disabled>Prøv</button></div>
+      <div class="res"></div>
+      <input class="hvorfor" placeholder="Hvorfor?" aria-label="Hvorfor?" value="${esc((lagret[i] && lagret[i].hvorfor) || '')}">
+    </div>`).join('')}</div>`;
+  const lagre = () => { state.drafts[d.id] = lagret; save(); };
+  w.querySelectorAll('.knekkrad').forEach(rad => {
+    const i = +rad.dataset.i, p = rader[i], gb = [...rad.querySelectorAll('.gj button')], provB = $('.provb', rad), res = $('.res', rad);
+    const L = lagret[i] = lagret[i] || {};
+    const velg = g => { L.gjett = g; gb.forEach(b => b.classList.toggle('valgt', b.dataset.g === g)); provB.disabled = false; };
+    gb.forEach(b => b.onclick = () => { velg(b.dataset.g); lagre(); });
+    const visRes = () => {
+      const riktig = L.gjett === (L.feil ? 'feil' : 'ok');
+      res.classList.add('vis');
+      res.innerHTML = `<span class="ut ${L.feil ? 'feil' : 'ok'}">${esc(L.ut)}</span><span class="dom ${riktig ? 'ja' : 'nei'}">${riktig ? 'Du gjettet riktig' : 'Ikke det du gjettet'}</span>${L.feil ? `<span style="width:100%">${esc(L.norsk)}</span>` : ''}`;
+    };
+    provB.onclick = async () => {
+      const verdi = p == null ? $('.egen', rad).value : p;
+      if (p == null) { lagret.egen = verdi; }
+      res.classList.add('vis'); res.textContent = PY.klar ? 'Kjører …' : 'Venter på Python …';
+      const r = await PY.run(d.kode, '', [verdi]);
+      if (r.err) { L.feil = true; L.ut = r.err[0]; L.norsk = norskFeil(r.err[0], r.err[1]); }
+      else { L.feil = false; L.ut = r.out.split('\n').filter(Boolean).pop() || ''; }
+      L.provd = true; lagre(); visRes();
+      if (d.prov.every((_, j) => lagret[j] && lagret[j].provd)) ferdig();
+    };
+    $('.hvorfor', rad).addEventListener('input', e => { L.hvorfor = e.target.value; lagre(); });
+    if (L.gjett) velg(L.gjett);
+    if (L.provd) visRes();
+  });
+  return w;
+}
+
+function delLagkort(d, ferdig) {
+  const w = el('div');
+  const lag = state.lag || {alt:['', '', ''], forkl:'', inn:''};
+  w.innerHTML = `<div class="lagskjema">
+      <label>1. Skriv koden (én til tre linjer)</label><div class="edhost"></div>
+      <label for="lag-inn">2. Bruker koden input()? Skriv hva brukeren svarer</label>
+      <input id="lag-inn" placeholder="(la stå tom hvis koden ikke bruker input)" value="${esc(lag.inn || '')}">
+      <label>3. Tre svaralternativer – ett av dem skal være riktig</label>
+      <div class="altinput">${[0, 1, 2].map(i => `<input id="lag-alt-${i}" aria-label="Alternativ ${i + 1}" placeholder="Alternativ ${i + 1}" value="${esc(lag.alt[i] || '')}">`).join('')}</div>
+      <label for="lag-forkl">4. Forklar hvorfor svaret blir som det blir</label>
+      <textarea id="lag-forkl" placeholder="Fordi …">${esc(lag.forkl || '')}</textarea>
+      <div class="rad"><button class="prim lagb">Lag kortet</button></div>
+    </div><div class="lagut"></div>`;
+  const ed = lagEditor($('.edhost', w), {id:'o9-kode', start:'tall = input("Skriv et tall: ")\nprint(tall * 2)'});
+  w._refresh = ed.refresh;
+  const lagre = () => { state.lag = {alt:[0, 1, 2].map(i => $('#lag-alt-' + i, w).value), forkl:$('#lag-forkl', w).value, inn:$('#lag-inn', w).value}; save(); };
+  w.addEventListener('input', e => { if (e.target.closest('.lagskjema') && e.target.matches('input,textarea')) lagre(); });
+  const ut = $('.lagut', w);
+  $('.lagb', w).onclick = () => {
+    lagre();
+    const kode = ed.get().trim(), alt = state.lag.alt.map(s => s.trim()).filter(Boolean);
+    if (!kode || alt.length < 2) { ut.innerHTML = '<p class="dom nei">Skriv kode og minst to alternativer først.</p>'; return; }
+    ut.innerHTML = ''; ut.append(byggLagkort(kode, alt, state.lag.forkl, state.lag.inn.trim(), ferdig, false));
+  };
+  return w;
+}
+function byggLagkort(kode, alt, forkl, inn, ferdig, storskjerm) {
+  const k = el('div', 'lagkort');
+  k.innerHTML = `<div class="forfatter">Gjettekort laget av en medelev</div><p class="spm">Hva svarer Python?</p>
+    <pre class="kode stor">${hl(kode)}</pre>${inn ? inndataLapp(inn) : ''}
+    <div class="alts">${alt.map((a, i) => `<button class="alt" data-i="${i}">${esc(a)}</button>`).join('')}</div>
+    <div class="rad"><button class="kjor">▶ Kjør</button>${storskjerm ? '' : '<button class="sek visfram">Vis på storskjerm</button>'}</div>
+    <div class="resultat" hidden></div>`;
+  const alts = [...k.querySelectorAll('.alt')], res = $('.resultat', k);
+  let valgt = null;
+  alts.forEach(b => b.onclick = () => { valgt = +b.dataset.i; alts.forEach(x => x.classList.toggle('valgt', x === b)); });
+  $('.kjor', k).onclick = async () => {
+    res.hidden = false; res.innerHTML = `<p class="vent">${PY.klar ? 'Kjører …' : 'Venter på Python …'}</p>`;
+    const r = await PY.run(kode, '', inn ? Array(20).fill(inn) : []);
+    if (r.trenger != null) { res.innerHTML = '<p class="dom nei">Koden bruker input(). Skriv hva brukeren svarer i punkt 2, og lag kortet på nytt.</p>'; return; }
+    const ren = String(r.out || '').split('\n').map(l => inn && l.endsWith(inn) ? '' : l).filter(Boolean).join('\n');
+    const ut = r.err ? r.err[0] + (r.err[1] ? ': ' + r.err[1] : '') : ren;
+    const norm = s => s.trim().replace(/^["']|["']$/g, '').toLowerCase();
+    const treff = alts.findIndex(b => r.err ? /feil|error/i.test(b.textContent) : norm(b.textContent) === norm(ut));
+    alts.forEach((b, i) => { b.classList.remove('valgt', 'rett', 'galt'); if (i === treff) b.classList.add('rett'); else if (i === valgt) b.classList.add('galt'); });
+    const t = ut.trim(), dtype = r.err ? 'feil' : /^-?\d+$/.test(t) ? 'int' : /^-?\d*\.\d+(e[-+]?\d+)?$/.test(t) ? 'float' : 'str';
+    res.innerHTML = terminal(ut || '(ingen utskrift)', dtype, r.err ? 'feilmelding' : 'Python svarer') +
+      (treff < 0 ? '<p class="dom nei">Ingen av alternativene stemmer helt med det Python svarer. Var det meningen?</p>' : '') +
+      (forkl ? `<p class="etter"><b>Forklaring:</b> ${esc(forkl)}</p>` : '');
+    ferdig && ferdig();
+  };
+  const vf = $('.visfram', k);
+  if (vf) vf.onclick = () => visStorskjerm(kode, alt, forkl, inn);
+  return k;
+}
+function visStorskjerm(kode, alt, forkl, inn) {
+  const rot = $('#overlayrot');
+  rot.innerHTML = '';
+  const o = el('div', 'overlay');
+  o.append(byggLagkort(kode, alt, forkl, inn, null, true));
+  const lukk = el('button', 'sek lukk', 'Lukk ✕');
+  const esck = e => { if (e.key === 'Escape') steng(); };
+  const steng = () => { rot.innerHTML = ''; document.removeEventListener('keydown', esck); };
+  lukk.onclick = steng; document.addEventListener('keydown', esck);
+  rot.append(o, lukk); lukk.focus();
+}
+
+const DELER = {typevalg:delTypevalg, flervalg:delFlervalg, kode:delKode, gjett:delGjett, sorter:delSorter, knekk:delKnekk, lagkort:delLagkort};
+
+/* ---------- Del 2: oversikt og oppgavekort ---------- */
+const oppgFerdig = o => o.deler.filter(d => !d.ekstra).every(d => state.done[d.id]);
+function byggDel2() {
+  const ov = $('#oversikt'), liste = $('#oppgaver');
+  KAP.del2.forEach(o => {
+    const rask = o.tag === 'Rask';
+    const chips = `<span class="ktype k-${o.kc}">${esc(o.type)}</span><span class="tag ${rask ? 'rask' : 'dyp'}">${esc(o.tag)}</span>`;
+    const f = el('button', 'flis' + (oppgFerdig(o) ? ' ferdig' : ''), `<span class="nr">${o.nr}</span><span class="ft">${esc(o.tittel)}</span><span class="chips">${chips}</span><span class="hake">✓</span>`);
+    f.id = 'flis-' + o.nr;
+    ov.append(f);
+
+    const a = el('article', 'oppg' + (oppgFerdig(o) ? ' ferdig' : ''));
+    a.id = 'oppg-' + o.nr;
+    a.innerHTML = `<button class="oppg-hode" aria-expanded="false"><span class="nr">${o.nr}</span><span class="ht"><span class="ft">${esc(o.tittel)}</span><span class="chips">${chips}<span class="ide">${esc(o.ide)}</span></span></span><span class="hake">✓</span></button><div class="oppg-kropp" hidden></div>`;
+    liste.append(a);
+    const hode = $('.oppg-hode', a), kropp = $('.oppg-kropp', a);
+    let bygd = false;
+    const deler = [];
+    const apne = vis => {
+      kropp.hidden = !vis; hode.setAttribute('aria-expanded', vis);
+      if (vis && !bygd) {
+        bygd = true;
+        kropp.innerHTML = `<p class="fortelling">${fmt(o.fortelling)}</p>`;
+        o.deler.forEach((d, i) => {
+          const dw = el('div', 'del');
+          const bokst = o.deler.length > 1 ? `<span class="bokst">${'abcdefg'[i]}</span>` : '';
+          if (bokst || d.tekst) dw.innerHTML = `<h4>${bokst}<span>${fmt(d.tekst || '')}</span><span class="dhake">${state.done[d.id] ? '✓' : ''}</span></h4>`;
+          const ferdig = () => {
+            if (!state.done[d.id]) state.done[d.id] = true;
+            save();
+            const dh = $('.dhake', dw); if (dh) dh.textContent = '✓';
+            const ok = oppgFerdig(o);
+            a.classList.toggle('ferdig', ok); f.classList.toggle('ferdig', ok);
+            oppdaterFremdrift();
+          };
+          const innhold = DELER[d.type](d, ferdig);
+          dw.append(innhold); kropp.append(dw); deler.push(innhold);
+        });
+      }
+      if (vis) requestAnimationFrame(() => deler.forEach(x => x._refresh && x._refresh()));
+    };
+    hode.onclick = () => apne(kropp.hidden);
+    f.onclick = () => { apne(true); a.scrollIntoView({behavior:'smooth', block:'start'}); };
+  });
+}
+
+/* ---------- Jeg kan + fremdrift ---------- */
+function byggMaal() {
+  $('#maal-liste').innerHTML = KAP.maal.map(m => `<li>${esc(m)}</li>`).join('');
+  const jk = $('#jegkan');
+  jk.innerHTML = KAP.maal.map((m, i) => `<label><input type="checkbox" id="maal-${i}" ${state.maal[i] ? 'checked' : ''}><span>${esc(m)}</span></label>`).join('');
+  jk.addEventListener('change', e => { const i = +e.target.id.split('-')[1]; state.maal[i] = e.target.checked; save(); oppdaterFremdrift(); });
+}
+function oppdaterFremdrift() {
+  const ids = [...KAP.del1.map(c => c.id), ...KAP.del2.flatMap(o => o.deler.filter(d => !d.ekstra).map(d => d.id))];
+  const n = ids.filter(id => state.done[id]).length;
+  const d1 = KAP.del1.filter(c => state.done[c.id]).length;
+  const d2 = KAP.del2.filter(oppgFerdig).length;
+  const pst = Math.round(100 * n / ids.length);
+  $('#bar').style.width = pst + '%';
+  $('#fremtekst').textContent = `${pst} % · Del 1: ${d1}/${KAP.del1.length} kort · Del 2: ${d2}/${KAP.del2.length} oppgaver`;
+  const alleMaal = KAP.maal.every((_, i) => state.maal[i]);
+  $('#alleKryss').hidden = !alleMaal;
+  // Fullført kapittel (grønn hake i menyen): alle «Rask»-oppgaver løst og alle «Jeg kan»-mål krysset av
+  if (window.Meny) Meny.settFullfort(KAP.nr, alleMaal && KAP.del2.filter(o => o.tag === 'Rask').every(oppgFerdig));
+}
+let bekreft = false;
+$('#nullstill').onclick = e => {
+  if (!bekreft) { bekreft = true; e.target.textContent = 'Klikk igjen for å nullstille alt'; setTimeout(() => { bekreft = false; e.target.textContent = 'Nullstill fremdrift'; }, 4000); return; }
+  state = {done:{}, maal:{}, drafts:{}, lag:null, visAlle:false}; save(); location.reload();
+};
+
+byggMaal();
+utvidDel1(false);
+byggDel2();
+oppdaterFremdrift();
+}
+</script>
+</body>
+</html>
